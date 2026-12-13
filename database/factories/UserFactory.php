@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use App\Enums\UserRole;
+use App\Models\Organization;
 
 /**
  * @extends Factory<User>
@@ -61,4 +63,24 @@ class UserFactory extends Factory
         ]);
     }
     /* @end-chisel-2fa */
+    public function platformOwner(): static
+    {
+        return $this->state(['role' => UserRole::PlatformOwner, 'organization_id' => null]);
+    }
+
+    public function clientAdmin(?Organization $organization = null): static
+    {
+        return $this->state([
+            'role' => UserRole::ClientAdmin,
+            'organization_id' => $organization?->id ?? Organization::factory(),
+        ]);
+    }
+
+    public function usher(?Organization $organization = null): static
+    {
+        return $this->state([
+            'role' => UserRole::Usher,
+            'organization_id' => $organization?->id ?? Organization::factory(),
+        ]);
+    }
 }
