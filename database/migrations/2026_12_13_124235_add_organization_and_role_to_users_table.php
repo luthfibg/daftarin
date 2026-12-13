@@ -12,17 +12,18 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            //
+            $table->foreignId('organization_id')->nullable()->after('id')
+                ->constrained()->restrictOnDelete();
+            $table->string('role', 30)->default('usher')->index();
+            $table->boolean('is_active')->default(true);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            //
+            $table->dropConstrainedForeignId('organization_id');
+            $table->dropColumn(['role', 'is_active']);
         });
     }
 };

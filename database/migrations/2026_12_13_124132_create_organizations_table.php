@@ -13,7 +13,15 @@ return new class extends Migration
     {
         Schema::create('organizations', function (Blueprint $table) {
             $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->string('email')->nullable();
+            $table->string('phone', 30)->nullable();
+            $table->text('address')->nullable();
+            $table->string('logo_path')->nullable();
+            $table->string('status', 20)->default('active')->index();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
