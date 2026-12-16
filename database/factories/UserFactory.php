@@ -2,12 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
+use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use App\Enums\UserRole;
-use App\Models\Organization;
 
 /**
  * @extends Factory<User>
@@ -62,6 +62,7 @@ class UserFactory extends Factory
             'two_factor_confirmed_at' => now(),
         ]);
     }
+
     /* @end-chisel-2fa */
     public function platformOwner(): static
     {
