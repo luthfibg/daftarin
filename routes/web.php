@@ -3,12 +3,22 @@
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\GuestImportController;
+use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\OrganizationUserController;
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
+
+Route::post('pesan', [InquiryController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('inquiries.store');
+
+Route::middleware(['auth', 'role:platform_owner'])->group(function () {
+    Route::get('pesan', [InquiryController::class, 'index'])->name('inquiries.index');
+    Route::patch('pesan/{inquiry}', [InquiryController::class, 'update'])->name('inquiries.update');
+});
 
 Route::middleware('auth')->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
