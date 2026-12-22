@@ -72,7 +72,7 @@ class UserFactory extends Factory
     {
         return $this->state([
             'role' => UserRole::ClientAdmin,
-            'organization_id' => $organization?->id ?? Organization::factory(),
+            'organization_id' => $organization->id ?? Organization::factory(),
         ]);
     }
 
@@ -80,7 +80,7 @@ class UserFactory extends Factory
     {
         return $this->state([
             'role' => UserRole::Usher,
-            'organization_id' => $organization?->id ?? Organization::factory(),
+            'organization_id' => $organization->id ?? Organization::factory(),
         ]);
     }
 }
