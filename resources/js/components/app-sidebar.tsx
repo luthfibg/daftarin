@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Building2, LayoutGrid } from 'lucide-react';
+import { Building2, CalendarDays, LayoutGrid } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -13,6 +13,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as eventsIndex } from '@/routes/events';
 import { index as organizationsIndex } from '@/routes/organizations';
 import type { NavItem } from '@/types';
 
@@ -36,7 +37,14 @@ export function AppSidebar() {
                       icon: Building2,
                   },
               ]
-            : mainNavItems;
+            : [
+                  ...mainNavItems,
+                  {
+                      title: 'Acara',
+                      href: eventsIndex(),
+                      icon: CalendarDays,
+                  },
+              ];
 
     return (
         <Sidebar collapsible="icon" variant="inset">

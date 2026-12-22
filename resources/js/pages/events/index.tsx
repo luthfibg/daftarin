@@ -1,0 +1,70 @@
+import { Head, Link } from '@inertiajs/react';
+import type { EventData } from '@/components/event-fields';
+import Heading from '@/components/heading';
+import { Button } from '@/components/ui/button';
+import { create, edit, index } from '@/routes/events';
+
+export default function Events({
+    events,
+    canManage,
+}: {
+    events: EventData[];
+    canManage: boolean;
+}) {
+    return (
+        <>
+            <Head title="Acara" />
+
+            <div className="space-y-4 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <Heading title="Acara" />
+                    {canManage && (
+                        <Button asChild>
+                            <Link href={create()}>Tambah acara</Link>
+                        </Button>
+                    )}
+                </div>
+
+                {events.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                        Belum ada acara.
+                    </p>
+                ) : (
+                    <ul className="divide-y rounded-lg border">
+                        {events.map((event) => (
+                            <li
+                                key={event.id}
+                                className="flex items-center justify-between gap-4 p-4"
+                            >
+                                <span>
+                                    <span className="block font-medium">
+                                        {event.name}
+                                    </span>
+                                    <span className="text-sm text-muted-foreground">
+                                        {new Date(
+                                            event.starts_at,
+                                        ).toLocaleString('id-ID', {
+                                            dateStyle: 'long',
+                                            timeStyle: 'short',
+                                        })}
+                                        {' · '}
+                                        {event.venue}
+                                    </span>
+                                </span>
+                                {canManage && (
+                                    <Button asChild variant="outline">
+                                        <Link href={edit(event.id)}>Ubah</Link>
+                                    </Button>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
+        </>
+    );
+}
+
+Events.layout = {
+    breadcrumbs: [{ title: 'Acara', href: index() }],
+};
