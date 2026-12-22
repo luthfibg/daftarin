@@ -21,7 +21,8 @@ class GuestController extends Controller
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
                 ->where('name', 'like', $like)
                 ->orWhere('phone', 'like', $like)
-                ->orWhere('email', 'like', $like)))
+                ->orWhere('email', 'like', $like)
+                ->orWhere('code', 'like', $like)))
             ->orderBy('name')
             ->orderBy('id')
             ->paginate(25)
@@ -85,6 +86,8 @@ class GuestController extends Controller
     {
         return [
             'id' => $guest->id,
+            'code' => $guest->code,
+            'invitation_url' => route('invitations.show', $guest->code),
             'name' => $guest->name,
             'phone' => $guest->phone,
             'email' => $guest->email,

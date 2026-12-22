@@ -4,12 +4,17 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\GuestImportController;
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\OrganizationUserController;
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
+
+Route::get('u/{guest:code}', [InvitationController::class, 'show'])
+    ->middleware('throttle:60,1')
+    ->name('invitations.show');
 
 Route::post('pesan', [InquiryController::class, 'store'])
     ->middleware('throttle:5,1')

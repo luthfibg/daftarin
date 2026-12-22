@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * @property int $id
  * @property int $event_id
+ * @property string $code
  * @property string $name
  * @property string|null $phone
  * @property string|null $email
@@ -24,6 +25,26 @@ class Guest extends Model
 {
     /** @use HasFactory<GuestFactory> */
     use HasFactory, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::creating(function (Guest $guest) {
+            $guest->setAttribute('code', self::newCode());
+        });
+    }
+
+    /** Kode acak tanpa karakter yang mirip (0/O, 1/I) agar mudah diketik. */
+    public static function newCode(): string
+    {
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $code = '';
+
+        for ($i = 0; $i < 10; $i++) {
+            $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+        }
+
+        return $code;
+    }
 
     protected function casts(): array
     {

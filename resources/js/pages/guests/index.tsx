@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { toast } from 'sonner';
 import GuestController from '@/actions/App/Http/Controllers/GuestController';
 import type { GuestData } from '@/components/guest-fields';
 import Heading from '@/components/heading';
@@ -17,13 +18,30 @@ export default function Guests({
     canManage,
 }: {
     event: { id: number; name: string };
-    guests: GuestData[];
+    guests: (GuestData & { code: string; invitation_url: string })[];
     total: number;
     previousUrl: string | null;
     nextUrl: string | null;
     search: string;
     canManage: boolean;
 }) {
+    const copy = (url: string) => {
+        // Clipboard hanya tersedia di HTTPS atau localhost.
+        if (navigator.clipboard) {
+            void navigator.clipboard
+                .writeText(url)
+                .then(() => toast.success('Tautan disalin.'));
+        } else {
+            window.prompt('Salin tautan undangan:', url);
+        }
+    };
+
+    const whatsapp = (phone: string, name: string, url: string) => {
+        const text = `Halo ${name}, Anda diundang ke ${event.name}. Undangan Anda: ${url}`;
+
+        return `https://wa.me/${phone.replace(/^0/, '62').replace('+', '')}?text=${encodeURIComponent(text)}`;
+    };
+
     return (
         <>
             <Head title={`Tamu ${event.name}`} />
@@ -76,6 +94,7 @@ export default function Guests({
                                     </span>
                                     <span className="text-sm text-muted-foreground">
                                         {[
+                                            guest.code,
                                             guest.category,
                                             guest.phone,
                                             guest.email,
@@ -88,16 +107,50 @@ export default function Guests({
                                     </span>
                                 </span>
                                 {canManage && (
-                                    <Button asChild variant="outline">
-                                        <Link
-                                            href={edit({
-                                                event: event.id,
-                                                guest: guest.id,
-                                            })}
+                                    <span className="flex flex-wrap justify-end gap-2">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() =>
+                                                copy(guest.invitation_url)
+                                            }
                                         >
-                                            Ubah
-                                        </Link>
-                                    </Button>
+                                            Salin tautan
+                                        </Button>
+                                        {guest.phone && (
+                                            <Button
+                                                asChild
+                                                variant="outline"
+                                                size="sm"
+                                            >
+                                                <a
+                                                    href={whatsapp(
+                                                        guest.phone,
+                                                        guest.name,
+                                                        guest.invitation_url,
+                                                    )}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                >
+                                                    WhatsApp
+                                                </a>
+                                            </Button>
+                                        )}
+                                        <Button
+                                            asChild
+                                            variant="outline"
+                                            size="sm"
+                                        >
+                                            <Link
+                                                href={edit({
+                                                    event: event.id,
+                                                    guest: guest.id,
+                                                })}
+                                            >
+                                                Ubah
+                                            </Link>
+                                        </Button>
+                                    </span>
                                 )}
                             </li>
                         ))}
