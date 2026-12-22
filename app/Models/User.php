@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrganizationStatus;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -70,5 +71,18 @@ class User extends Authenticatable
     public function isUsher(): bool
     {
         return $this->role === UserRole::Usher;
+    }
+
+    public function canAccessApplication(): bool
+    {
+        if (! $this->is_active) {
+            return false;
+        }
+
+        if ($this->isPlatformOwner()) {
+            return true;
+        }
+
+        return $this->organization?->status === OrganizationStatus::Active;
     }
 }
