@@ -14,6 +14,13 @@ class EventPolicy
         return $user->role === UserRole::ClientAdmin;
     }
 
+    public function view(User $user, Event $event): Response
+    {
+        return $user->organization_id === $event->organization_id
+            ? Response::allow()
+            : Response::denyAsNotFound();
+    }
+
     public function update(User $user, Event $event): Response
     {
         // 404, bukan 403, agar keberadaan acara klien lain tidak bocor.

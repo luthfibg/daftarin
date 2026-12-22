@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\GuestController;
+use App\Http\Controllers\GuestImportController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\OrganizationUserController;
 use App\Models\Event;
@@ -29,5 +31,23 @@ Route::middleware(['auth', 'role:client_admin,usher'])->group(function () {
     Route::put('events/{event}', [EventController::class, 'update'])->can('update', 'event')->name('events.update');
     Route::delete('events/{event}', [EventController::class, 'destroy'])->can('delete', 'event')->name('events.destroy');
 });
+
+Route::middleware(['auth', 'role:client_admin,usher'])
+    ->prefix('events/{event}/guests')
+    ->name('events.guests.')
+    ->scopeBindings()
+    ->group(function () {
+        Route::get('/', [GuestController::class, 'index'])->can('view', 'event')->name('index');
+
+        Route::middleware('can:update,event')->group(function () {
+            Route::get('create', [GuestController::class, 'create'])->name('create');
+            Route::post('/', [GuestController::class, 'store'])->name('store');
+            Route::get('import', [GuestImportController::class, 'show'])->name('upload');
+            Route::post('import', [GuestImportController::class, 'store'])->name('process');
+            Route::get('{guest}/edit', [GuestController::class, 'edit'])->name('edit');
+            Route::put('{guest}', [GuestController::class, 'update'])->name('update');
+            Route::delete('{guest}', [GuestController::class, 'destroy'])->name('destroy');
+        });
+    });
 
 require __DIR__.'/settings.php';

@@ -3,6 +3,7 @@ import type { EventData } from '@/components/event-fields';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { create, edit, index } from '@/routes/events';
+import { index as guests } from '@/routes/events/guests';
 
 export default function Events({
     events,
@@ -51,11 +52,20 @@ export default function Events({
                                         {event.venue}
                                     </span>
                                 </span>
-                                {canManage && (
+                                <span className="flex gap-2">
                                     <Button asChild variant="outline">
-                                        <Link href={edit(event.id)}>Ubah</Link>
+                                        <Link href={guests(event.id)}>
+                                            Tamu
+                                        </Link>
                                     </Button>
-                                )}
+                                    {canManage && (
+                                        <Button asChild variant="outline">
+                                            <Link href={edit(event.id)}>
+                                                Ubah
+                                            </Link>
+                                        </Button>
+                                    )}
+                                </span>
                             </li>
                         ))}
                     </ul>
