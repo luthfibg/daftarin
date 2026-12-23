@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\GuestImportController;
@@ -63,6 +64,21 @@ Route::middleware(['auth', 'role:client_admin,usher'])
             Route::put('{guest}', [GuestController::class, 'update'])->name('update');
             Route::delete('{guest}', [GuestController::class, 'destroy'])->name('destroy');
         });
+    });
+
+Route::middleware(['auth', 'role:client_admin,usher'])
+    ->prefix('events/{event}/checkin')
+    ->name('events.checkin.')
+    ->scopeBindings()
+    ->group(function () {
+        Route::middleware('can:view,event')->group(function () {
+            Route::get('/', [CheckInController::class, 'index'])->name('index');
+            Route::get('download', [CheckInController::class, 'download'])->name('download');
+            Route::post('walk-in', [CheckInController::class, 'walkIn'])->name('walkin');
+            Route::post('{guest}', [CheckInController::class, 'store'])->name('store');
+        });
+
+        Route::delete('{guest}', [CheckInController::class, 'destroy'])->can('update', 'event')->name('destroy');
     });
 
 require __DIR__.'/settings.php';

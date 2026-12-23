@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Database\Factories\GuestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,6 +20,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $category
  * @property int $companions
  * @property string|null $notes
+ * @property CarbonImmutable|null $checked_in_at
+ * @property int|null $attended
+ * @property int|null $checked_in_by
+ * @property bool $is_walk_in
  */
 #[Fillable(['name', 'phone', 'email', 'category', 'companions', 'notes'])]
 class Guest extends Model
@@ -48,7 +53,12 @@ class Guest extends Model
 
     protected function casts(): array
     {
-        return ['companions' => 'integer'];
+        return [
+            'companions' => 'integer',
+            'attended' => 'integer',
+            'checked_in_at' => 'datetime',
+            'is_walk_in' => 'boolean',
+        ];
     }
 
     /**

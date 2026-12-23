@@ -3,6 +3,7 @@ import type { EventData } from '@/components/event-fields';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { create, edit, index } from '@/routes/events';
+import { index as checkin } from '@/routes/events/checkin';
 import { index as guests } from '@/routes/events/guests';
 
 export default function Events({
@@ -35,7 +36,7 @@ export default function Events({
                         {events.map((event) => (
                             <li
                                 key={event.id}
-                                className="flex items-center justify-between gap-4 p-4"
+                                className="flex flex-wrap items-center justify-between gap-4 p-4"
                             >
                                 <span>
                                     <span className="block font-medium">
@@ -53,6 +54,11 @@ export default function Events({
                                     </span>
                                 </span>
                                 <span className="flex gap-2">
+                                    <Button asChild>
+                                        <Link href={checkin(event.id)}>
+                                            Check-in
+                                        </Link>
+                                    </Button>
                                     <Button asChild variant="outline">
                                         <Link href={guests(event.id)}>
                                             Tamu
