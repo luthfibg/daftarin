@@ -61,6 +61,7 @@ Route::middleware(['auth', 'role:client_admin,usher'])
             Route::get('create', [GuestController::class, 'create'])->name('create');
             Route::post('/', [GuestController::class, 'store'])->name('store');
             Route::get('import', [GuestImportController::class, 'show'])->name('upload');
+            Route::get('import/template', [GuestImportController::class, 'template'])->name('template');
             Route::post('import', [GuestImportController::class, 'store'])->name('process');
             Route::get('{guest}/edit', [GuestController::class, 'edit'])->name('edit');
             Route::put('{guest}', [GuestController::class, 'update'])->name('update');

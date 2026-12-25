@@ -5,7 +5,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { index as events } from '@/routes/events';
-import { index, process } from '@/routes/events/guests';
+import { index, process, template } from '@/routes/events/guests';
 
 type Preview = {
     validCount: number;
@@ -45,7 +45,7 @@ export default function ImportGuests({
                     File CSV dengan judul kolom: nama, telepon, email, kategori,
                     pendamping, catatan.{' '}
                     <a
-                        href="/templates/contoh-tamu.csv"
+                        href={template.url(event.id)}
                         download
                         className="underline"
                     >

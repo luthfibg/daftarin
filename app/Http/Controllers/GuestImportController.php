@@ -10,12 +10,25 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class GuestImportController extends Controller
 {
     public function show(Event $event): Response
     {
         return $this->page($event);
+    }
+
+    public function template(Event $event): StreamedResponse
+    {
+        return response()->streamDownload(
+            function () {
+                echo "nama;telepon;email;kategori;pendamping;catatan\r\n";
+                echo "Budi Santoso;081234567890;budi@example.com;VIP;1;Keluarga mempelai\r\n";
+            },
+            'contoh-tamu.csv',
+            ['Content-Type' => 'text/csv; charset=UTF-8'],
+        );
     }
 
     public function store(Request $request, Event $event, GuestCsv $csv): Response|RedirectResponse

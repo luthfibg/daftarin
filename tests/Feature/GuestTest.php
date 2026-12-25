@@ -109,6 +109,15 @@ class GuestTest extends TestCase
         $this->assertDatabaseHas('guests', ['name' => 'Budi', 'phone' => '081234567890']);
     }
 
+    public function test_the_import_template_downloads_as_csv(): void
+    {
+        $this->actingAs($this->admin())
+            ->get(route('events.guests.template', $this->event))
+            ->assertOk()
+            ->assertDownload('contoh-tamu.csv')
+            ->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
+    }
+
     public function test_import_requires_the_name_column(): void
     {
         $this->actingAs($this->admin())
