@@ -1,0 +1,95 @@
+name: deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/tests.yml
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Build aset
+        run: |
+          composer install --no-interaction --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+          npm ci
+          npm run build
+
+      - name: Siapkan SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host produksi\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n' \
+            "$SSH_HOST" "$SSH_PORT" "$SSH_USER" > ~/.ssh/config
+
+      - name: Unggah aset
+        run: |
+          tar -czf build.tar.gz -C public build
+          scp build.tar.gz produksi:domains/solusimediakarya.co.id/daftarin_app/build.tar.gz
+
+      - name: Perbarui server
+        run: |
+          ssh produksi "bash -s -- $GITHUB_SHA" <<'REMOTE'
+          set -euo pipefail
+          cd ~/domains/solusimediakarya.co.id/daftarin_app
+          PHP=/opt/alt/php84/usr/bin/php
+          COMPOSER=$(command -v composer)
+
+          git fetch origin main
+
+          rm -rf build_baru && mkdir build_baru
+          tar -xzf build.tar.gz -C build_baru
+
+          # Bila ada langkah gagal setelah ini, situs tetap dalam mode pemeliharaan.
+          $PHP artisan down
+          git merge --ff-only "$1"
+          $PHP $COMPOSER install --no-dev --optimize-autoloader --no-interaction
+          rm -rf public/build
+          mv build_baru/build public/build
+          $PHP artisan migrate --force
+          $PHP artisan optimize
+          $PHP artisan up
+
+          rm -rf build_baru build.tar.gz
+          REMOTE
