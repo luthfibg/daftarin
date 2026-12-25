@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CheckInController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\GuestImportController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\OrganizationUserController;
+use App\Http\Controllers\ReportController;
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 
@@ -27,7 +29,7 @@ Route::middleware(['auth', 'role:platform_owner'])->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 });
 
 Route::middleware(['auth', 'role:platform_owner'])->group(function () {
@@ -80,5 +82,10 @@ Route::middleware(['auth', 'role:client_admin,usher'])
 
         Route::delete('{guest}', [CheckInController::class, 'destroy'])->can('update', 'event')->name('destroy');
     });
+
+Route::get('events/{event}/report', ReportController::class)
+    ->middleware(['auth', 'role:client_admin,usher'])
+    ->can('view', 'event')
+    ->name('events.report');
 
 require __DIR__.'/settings.php';

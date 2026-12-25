@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import type { EventData } from '@/components/event-fields';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
-import { create, edit, index } from '@/routes/events';
+import { create, edit, index, report } from '@/routes/events';
 import { index as checkin } from '@/routes/events/checkin';
 import { index as guests } from '@/routes/events/guests';
 
@@ -53,7 +53,7 @@ export default function Events({
                                         {event.venue}
                                     </span>
                                 </span>
-                                <span className="flex gap-2">
+                                <span className="flex flex-wrap gap-2">
                                     <Button asChild>
                                         <Link href={checkin(event.id)}>
                                             Check-in
@@ -62,6 +62,11 @@ export default function Events({
                                     <Button asChild variant="outline">
                                         <Link href={guests(event.id)}>
                                             Tamu
+                                        </Link>
+                                    </Button>
+                                    <Button asChild variant="outline">
+                                        <Link href={report(event.id)}>
+                                            Laporan
                                         </Link>
                                     </Button>
                                     {canManage && (

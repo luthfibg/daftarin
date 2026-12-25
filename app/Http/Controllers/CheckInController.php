@@ -133,7 +133,7 @@ class CheckInController extends Controller
             }
 
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['kode', 'nama', 'telepon', 'kategori', 'undangan', 'hadir', 'jam datang'], ';', '"', '');
+            fputcsv($out, ['kode', 'nama', 'telepon', 'kategori', 'undangan', 'hadir', 'jam datang', 'status', 'keterangan'], ';', '"', '');
 
             foreach ($event->guests()->orderBy('name')->lazy() as $guest) {
                 fputcsv($out, array_map($this->safe(...), [
@@ -144,6 +144,8 @@ class CheckInController extends Controller
                     (string) (1 + $guest->companions),
                     (string) $guest->attended,
                     (string) $guest->checked_in_at?->format('d/m/Y H:i'),
+                    $guest->checked_in_at === null ? 'Belum hadir' : 'Hadir',
+                    $guest->is_walk_in ? 'Tanpa undangan' : '',
                 ]), ';', '"', '');
             }
 
