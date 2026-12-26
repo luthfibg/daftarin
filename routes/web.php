@@ -78,7 +78,9 @@ Route::middleware(['auth', 'role:client_admin,usher'])
             Route::get('/', [CheckInController::class, 'index'])->name('index');
             Route::get('download', [CheckInController::class, 'download'])->name('download');
             Route::post('walk-in', [CheckInController::class, 'walkIn'])->name('walkin');
+            Route::post('scan', [CheckInController::class, 'scan'])->name('scan');
             Route::post('{guest}', [CheckInController::class, 'store'])->name('store');
+            Route::patch('{guest}', [CheckInController::class, 'update'])->name('update');
         });
 
         Route::delete('{guest}', [CheckInController::class, 'destroy'])->can('update', 'event')->name('destroy');

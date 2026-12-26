@@ -8,7 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { index as events } from '@/routes/events';
-import { destroy, download, index, store } from '@/routes/events/checkin';
+import {
+    destroy,
+    download,
+    index,
+    scan,
+    store,
+    update,
+} from '@/routes/events/checkin';
 
 type Match = {
     id: number;
@@ -40,7 +47,7 @@ function MatchCard({
     lateTime: string;
     canUndo: boolean;
 }) {
-    const [attended, setAttended] = useState(guest.invited);
+    const [attended, setAttended] = useState(guest.attended ?? guest.invited);
     const [processing, setProcessing] = useState(false);
     const target = { event: eventId, guest: guest.id };
 
@@ -57,10 +64,29 @@ function MatchCard({
 
             {guest.checked_in_at ? (
                 <div className="flex flex-wrap items-center gap-3">
-                    <p className="font-medium text-amber-600">
+                    <p className="w-full font-medium">
                         Sudah check-in {guest.checked_in_at} ({guest.attended}{' '}
                         orang)
                     </p>
+                    <Input
+                        type="number"
+                        min={1}
+                        max={21}
+                        value={attended}
+                        onChange={(e) => setAttended(Number(e.target.value))}
+                        aria-label="Jumlah orang hadir"
+                        className="w-20"
+                    />
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={attended === guest.attended}
+                        onClick={() =>
+                            router.patch(update.url(target), { attended })
+                        }
+                    >
+                        Ubah jumlah
+                    </Button>
                     {canUndo && (
                         <Button
                             variant="outline"
@@ -124,7 +150,11 @@ export default function CheckIn({
     stats: { invitations: number; arrived: number; people: number };
     canUndo: boolean;
 }) {
-    const { errors } = usePage().props;
+    const page = usePage();
+    const { errors } = page.props;
+    const result = page.flash.scan as
+        | { status: 'success' | 'duplicate' | 'not_found'; name: string | null }
+        | undefined;
     const [scanning, setScanning] = useState(false);
     const [query, setQuery] = useState(search);
     const [lateTime, setLateTime] = useState('');
@@ -156,9 +186,32 @@ export default function CheckIn({
                             const code = text.split('/').pop() ?? text;
                             setScanning(false);
                             setQuery(code);
-                            find(code);
+                            router.post(
+                                scan.url(event.id),
+                                { code, arrived_at: lateTime || localNow() },
+                                { preserveState: true },
+                            );
                         }}
                     />
+                )}
+
+                {result && (
+                    <p
+                        role="status"
+                        className={`rounded-lg p-4 text-center text-xl font-bold text-white ${
+                            result.status === 'success'
+                                ? 'bg-green-600'
+                                : result.status === 'duplicate'
+                                  ? 'bg-amber-600'
+                                  : 'bg-red-600'
+                        }`}
+                    >
+                        {result.status === 'success' && `HADIR: ${result.name}`}
+                        {result.status === 'duplicate' &&
+                            `SUDAH CHECK-IN: ${result.name}`}
+                        {result.status === 'not_found' &&
+                            'QR tidak terdaftar di acara ini'}
+                    </p>
                 )}
 
                 <form
@@ -187,7 +240,7 @@ export default function CheckIn({
                 <ul className="space-y-3">
                     {matches.map((guest) => (
                         <MatchCard
-                            key={guest.id}
+                            key={`${guest.id}-${guest.checked_in_at}-${guest.attended}`}
                             eventId={event.id}
                             guest={guest}
                             lateTime={lateTime}

@@ -68,21 +68,51 @@ class CheckInController extends Controller
             'arrived_at' => ['required', self::TIME_RULE],
         ]);
 
-        // Satu perintah UPDATE agar dua petugas tidak bisa mencatat tamu yang sama.
-        $updated = Guest::query()
-            ->whereKey($guest->id)
-            ->whereNull('checked_in_at')
-            ->update([
-                'checked_in_at' => str_replace('T', ' ', $data['arrived_at']).':00',
-                'attended' => $data['attended'],
-                'checked_in_by' => $request->user()?->id,
-            ]);
+        $updated = $this->record($request, $guest, (int) $data['attended'], $data['arrived_at']);
 
-        Inertia::flash('toast', $updated === 1
+        Inertia::flash('toast', $updated
             ? ['type' => 'success', 'message' => "{$guest->name} berhasil check-in."]
             : ['type' => 'error', 'message' => "{$guest->name} sudah check-in sebelumnya."]);
 
         return to_route('events.checkin.index', $event);
+    }
+
+    /** Scan QR langsung mencatat hadir sejumlah undangan. */
+    public function scan(Request $request, Event $event): RedirectResponse
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:50'],
+            'arrived_at' => ['required', self::TIME_RULE],
+        ]);
+
+        $code = Str::upper($data['code']);
+        $guest = $event->guests()->where('code', $code)->first();
+
+        if ($guest === null) {
+            Inertia::flash('scan', ['status' => 'not_found', 'name' => null]);
+        } else {
+            $updated = $this->record($request, $guest, 1 + $guest->companions, $data['arrived_at']);
+
+            Inertia::flash('scan', ['status' => $updated ? 'success' : 'duplicate', 'name' => $guest->name]);
+        }
+
+        return to_route('events.checkin.index', ['event' => $event, 'q' => $code]);
+    }
+
+    /** Koreksi jumlah orang, misalnya pendamping tidak ikut datang. */
+    public function update(Request $request, Event $event, Guest $guest): RedirectResponse
+    {
+        $data = $request->validate([
+            'attended' => ['required', 'integer', 'min:1', 'max:21'],
+        ]);
+
+        abort_if($guest->checked_in_at === null, 404);
+
+        $guest->forceFill(['attended' => $data['attended']])->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Jumlah hadir {$guest->name} diubah."]);
+
+        return to_route('events.checkin.index', ['event' => $event, 'q' => $guest->code]);
     }
 
     public function walkIn(Request $request, Event $event): RedirectResponse
@@ -151,6 +181,19 @@ class CheckInController extends Controller
 
             fclose($out);
         }, "tamu-acara-{$event->id}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Satu perintah UPDATE agar dua petugas tidak bisa mencatat tamu yang sama. */
+    private function record(Request $request, Guest $guest, int $attended, string $arrivedAt): bool
+    {
+        return Guest::query()
+            ->whereKey($guest->id)
+            ->whereNull('checked_in_at')
+            ->update([
+                'checked_in_at' => str_replace('T', ' ', $arrivedAt).':00',
+                'attended' => $attended,
+                'checked_in_by' => $request->user()?->id,
+            ]) === 1;
     }
 
     /** Mencegah isi sel dijalankan sebagai rumus oleh Excel. */

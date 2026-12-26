@@ -1,6 +1,30 @@
 import type QrScannerType from 'qr-scanner';
 import { useEffect, useRef, useState } from 'react';
 
+/** qr-scanner menyembunyikan sebab asli, jadi kamera dicoba langsung. */
+async function cameraError() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+        return 'Aplikasi/browser ini tidak mendukung kamera. Buka lewat Safari atau Chrome, atau ketik kode.';
+    }
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+        });
+        stream.getTracks().forEach((track) => track.stop());
+
+        return 'Kamera tersedia tetapi pemindai gagal dimulai. Tutup lalu buka kamera lagi, atau ketik kode.';
+    } catch (error) {
+        const name = error instanceof Error ? error.name : 'Error';
+
+        if (name === 'NotAllowedError') {
+            return 'Izin kamera ditolak. Aktifkan izin Kamera untuk browser ini di pengaturan HP, atau buka lewat Safari. (NotAllowedError)';
+        }
+
+        return `Kamera tidak bisa dibuka (${name}). Tutup aplikasi lain yang memakai kamera, atau ketik kode.`;
+    }
+}
+
 export function QrScanner({ onScan }: { onScan: (text: string) => void }) {
     const video = useRef<HTMLVideoElement>(null);
     const callback = useRef(onScan);
@@ -39,11 +63,13 @@ export function QrScanner({ onScan }: { onScan: (text: string) => void }) {
 
                 await scanner.start();
             })
-            .catch(() =>
-                setError(
-                    'Kamera tidak bisa dibuka. Pastikan memakai HTTPS dan izin kamera diberikan, atau ketik kode.',
-                ),
-            );
+            .catch(async () => {
+                const message = await cameraError();
+
+                if (!closed) {
+                    setError(message);
+                }
+            });
 
         return () => {
             closed = true;
