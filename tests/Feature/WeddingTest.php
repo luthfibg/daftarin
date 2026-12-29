@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Event;
+use App\Models\Guest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class WeddingTest extends TestCase
@@ -75,6 +77,31 @@ class WeddingTest extends TestCase
             ->assertSessionHasErrors(['reception_coordinates', 'akad_at', 'cover']);
 
         $this->assertDatabaseCount('weddings', 0);
+    }
+
+    public function test_guests_see_the_wedding_invitation_and_cover_by_their_code(): void
+    {
+        $guest = Guest::factory()->for($this->event)->create();
+        $page = route('invitations.show', $guest->code);
+        $cover = route('invitations.cover', $guest->code);
+
+        $this->get($page)->assertInertia(fn (Assert $page) => $page->where('wedding', null));
+        $this->get($cover)->assertNotFound();
+
+        $this->actingAs(User::factory()->clientAdmin($this->event->organization)->create())
+            ->post(route('events.wedding.update', $this->event), $this->data() + ['cover' => $this->photo()]);
+        auth()->logout();
+
+        $this->get($page)->assertInertia(fn (Assert $page) => $page
+            ->where('wedding.bride_name', 'Sari')
+            ->has('wedding.sessions', 1)
+            ->where('wedding.sessions.0.title', 'Resepsi')
+            ->missing('wedding.cover_path'));
+        $this->get($cover)->assertOk();
+        $this->get(route('invitations.cover', 'TIDAKADA'))->assertNotFound();
+
+        $this->event->delete();
+        $this->get($cover)->assertNotFound();
     }
 
     public function test_ushers_and_other_organizations_have_no_access(): void

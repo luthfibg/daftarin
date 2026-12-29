@@ -1,14 +1,22 @@
 import { Head } from '@inertiajs/react';
+import { WeddingInvitation } from '@/components/wedding-invitation';
+import type { WeddingData } from '@/components/wedding-invitation';
 
 export default function Invitation({
     event,
     guest,
     qr,
+    wedding,
 }: {
     event: { name: string; venue: string; starts_at: string };
     guest: { name: string; companions: number; code: string };
     qr: string;
+    wedding: WeddingData | null;
 }) {
+    if (wedding) {
+        return <WeddingInvitation wedding={wedding} guest={guest} qr={qr} />;
+    }
+
     return (
         <>
             <Head title={`Undangan ${event.name}`} />

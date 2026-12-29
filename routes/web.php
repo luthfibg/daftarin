@@ -21,6 +21,11 @@ Route::get('u/{guest:code}', [InvitationController::class, 'show'])
     ->middleware('throttle:60,1')
     ->name('invitations.show');
 
+// Hitungan batas dipisah dari halaman undangan.
+Route::get('u/{guest:code}/cover', [InvitationController::class, 'cover'])
+    ->middleware('throttle:60,1,cover')
+    ->name('invitations.cover');
+
 Route::post('pesan', [InquiryController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('inquiries.store');
