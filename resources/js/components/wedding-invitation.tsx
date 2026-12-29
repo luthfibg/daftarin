@@ -1,5 +1,5 @@
 import { Head } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast, Toaster } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,6 +9,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { themeStyle } from '@/lib/wedding-themes';
 
 type Session = {
     title: string;
@@ -26,11 +27,13 @@ export type WeddingData = {
     timezone: string;
     sessions: Session[];
     cover_url: string | null;
+    theme: string;
+    cover_position: string;
 };
 
 type Guest = { name: string; companions: number; code: string };
 
-const card = 'rounded-3xl border border-rose-100 bg-white p-6 shadow-sm';
+const card = 'rounded-3xl border border-(--line) bg-white/90 p-6 shadow-sm';
 
 function copy(text: string) {
     // Clipboard hanya tersedia di HTTPS atau localhost.
@@ -59,7 +62,7 @@ function SessionCard({
 
     return (
         <section className={`${card} space-y-3`}>
-            <h2 className="font-serif text-2xl text-rose-900">
+            <h2 className="font-serif text-2xl text-(--accent)">
                 {session.title}
             </h2>
             <p>
@@ -91,7 +94,7 @@ function SessionCard({
             <div className="flex flex-wrap justify-center gap-2">
                 <Button
                     asChild
-                    className="bg-rose-800 text-white hover:bg-rose-900"
+                    className="bg-(--accent) text-white hover:bg-(--accent) hover:opacity-90"
                 >
                     <a
                         href={
@@ -108,7 +111,7 @@ function SessionCard({
                 {point && (
                     <Button
                         variant="outline"
-                        className="border-rose-200 bg-white text-rose-900"
+                        className="border-(--line) bg-white text-(--accent)"
                         onClick={() => copy(point)}
                     >
                         Salin koordinat
@@ -129,7 +132,18 @@ export function WeddingInvitation({
     qr: string;
 }) {
     const [coverFailed, setCoverFailed] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
     const couple = `${wedding.bride_name} & ${wedding.groom_name}`;
+    const cover = coverFailed ? null : wedding.cover_url;
+
+    useEffect(() => {
+        const check = () =>
+            setScrolled(window.scrollY > window.innerHeight / 2);
+        check();
+        window.addEventListener('scroll', check, { passive: true });
+
+        return () => window.removeEventListener('scroll', check);
+    }, []);
     const code = (
         <>
             <img
@@ -146,26 +160,40 @@ export function WeddingInvitation({
             <Head title={`Pernikahan ${couple}`} />
             <Toaster position="top-center" />
 
-            <main className="min-h-screen bg-gradient-to-b from-rose-50 via-stone-50 to-rose-50 pb-28 text-center text-slate-800">
-                <div className="mx-auto max-w-md space-y-5 p-4">
-                    <header className="space-y-4 pt-4">
-                        {wedding.cover_url && !coverFailed && (
-                            <img
-                                src={wedding.cover_url}
-                                alt={couple}
-                                onError={() => setCoverFailed(true)}
-                                className="max-h-[70vh] w-full rounded-t-full rounded-b-3xl object-cover shadow-md"
+            <main
+                style={themeStyle(wedding.theme)}
+                className="relative isolate min-h-screen bg-(--soft) pb-28 text-center text-slate-800"
+            >
+                {cover && (
+                    <>
+                        {/* Elemen fixed dipakai karena background-attachment tidak jalan di iPhone. */}
+                        <img
+                            src={cover}
+                            alt={couple}
+                            onError={() => setCoverFailed(true)}
+                            className="fixed inset-x-0 top-0 -z-10 h-lvh w-full object-cover"
+                            style={{ objectPosition: wedding.cover_position }}
+                        />
+                        <div className="flex h-svh items-end justify-center pb-6">
+                            <span
+                                aria-hidden
+                                className="size-4 rotate-45 animate-pulse border-r-2 border-b-2 border-white drop-shadow-[0_0_3px_black] motion-reduce:animate-none"
                             />
-                        )}
-                        <p className="text-sm tracking-[0.3em] text-rose-700 uppercase">
+                        </div>
+                    </>
+                )}
+
+                <div className="mx-auto max-w-md space-y-5 p-4">
+                    <header className={`${card} space-y-2`}>
+                        <p className="text-sm tracking-[0.3em] text-(--accent) uppercase">
                             Pernikahan
                         </p>
-                        <h1 className="font-serif text-4xl text-rose-900">
+                        <h1 className="font-serif text-4xl text-(--accent)">
                             {couple}
                         </h1>
                     </header>
 
-                    <p className="space-y-1">
+                    <p className={`${card} space-y-1`}>
                         <span className="block text-sm">
                             Kepada Yth. Bapak/Ibu/Saudara/i
                         </span>
@@ -205,7 +233,7 @@ export function WeddingInvitation({
                             ],
                         ].map(([name, parents, label], i) => (
                             <p key={i}>
-                                <span className="block font-serif text-2xl text-rose-900">
+                                <span className="block font-serif text-2xl text-(--accent)">
                                     {name}
                                 </span>
                                 {parents && (
@@ -225,7 +253,9 @@ export function WeddingInvitation({
                         />
                     ))}
 
-                    <footer className="space-y-2 pt-6 text-sm text-slate-600">
+                    <footer
+                        className={`${card} space-y-2 text-sm text-slate-600`}
+                    >
                         <img
                             src="/images/logo.png"
                             alt="Daftarin"
@@ -240,7 +270,9 @@ export function WeddingInvitation({
 
                 <Dialog>
                     <DialogTrigger asChild>
-                        <Button className="fixed bottom-4 left-1/2 h-12 -translate-x-1/2 rounded-full bg-rose-800 px-8 text-white shadow-lg hover:bg-rose-900">
+                        <Button
+                            className={`fixed bottom-4 left-1/2 h-12 -translate-x-1/2 rounded-full bg-(--accent) px-8 text-white shadow-lg hover:bg-(--accent) hover:opacity-90 ${cover && !scrolled ? 'hidden' : ''}`}
+                        >
                             Tampilkan QR
                         </Button>
                     </DialogTrigger>

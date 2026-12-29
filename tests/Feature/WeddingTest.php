@@ -104,6 +104,21 @@ class WeddingTest extends TestCase
         $this->get($cover)->assertNotFound();
     }
 
+    public function test_the_theme_is_saved_and_unknown_themes_are_rejected(): void
+    {
+        $guest = Guest::factory()->for($this->event)->create();
+        $this->actingAs(User::factory()->clientAdmin($this->event->organization)->create());
+        $url = route('events.wedding.update', $this->event);
+
+        $this->post($url, ['theme' => 'sage', 'cover_position' => 'left'] + $this->data())
+            ->assertSessionHasNoErrors();
+        $this->post($url, ['theme' => 'neon'] + $this->data())->assertSessionHasErrors('theme');
+
+        $this->get(route('invitations.show', $guest->code))->assertInertia(fn (Assert $page) => $page
+            ->where('wedding.theme', 'sage')
+            ->where('wedding.cover_position', 'left'));
+    }
+
     public function test_ushers_and_other_organizations_have_no_access(): void
     {
         $this->actingAs(User::factory()->usher($this->event->organization)->create())

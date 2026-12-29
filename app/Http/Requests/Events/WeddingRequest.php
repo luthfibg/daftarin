@@ -5,9 +5,13 @@ namespace App\Http\Requests\Events;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class WeddingRequest extends FormRequest
 {
+    /** Harus sama dengan daftar di resources/js/lib/wedding-themes.ts. */
+    public const THEMES = ['marun', 'sage', 'navy', 'dusty', 'terracotta', 'lavender', 'emerald', 'mocha'];
+
     /**
      * Otorisasi dilakukan oleh middleware "can" pada rute.
      *
@@ -27,6 +31,8 @@ class WeddingRequest extends FormRequest
         }];
 
         return [
+            'theme' => ['sometimes', 'required', Rule::in(self::THEMES)],
+            'cover_position' => ['sometimes', 'required', Rule::in(['left', 'center', 'right'])],
             'bride_name' => ['required', 'string', 'max:100'],
             'bride_parents' => ['nullable', 'string', 'max:200'],
             'groom_name' => ['required', 'string', 'max:100'],

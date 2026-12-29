@@ -23,6 +23,10 @@ class WeddingController extends Controller
                 'reception_at' => $event->starts_at->format('Y-m-d\TH:i'),
                 'reception_place' => $event->venue,
             ],
+            'appearance' => [
+                'theme' => $wedding->theme ?? 'marun',
+                'cover_position' => $wedding->cover_position ?? 'center',
+            ],
             'wedding' => $wedding === null ? null : [
                 ...$wedding->only([
                     'bride_name', 'bride_parents', 'groom_name', 'groom_parents',

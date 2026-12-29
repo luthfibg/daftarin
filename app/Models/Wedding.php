@@ -21,11 +21,14 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $reception_address
  * @property string|null $reception_coordinates
  * @property string|null $cover_path
+ * @property string|null $theme
+ * @property string|null $cover_position
  */
 #[Fillable([
     'bride_name', 'bride_parents', 'groom_name', 'groom_parents',
     'akad_at', 'akad_place', 'akad_address', 'akad_coordinates',
     'reception_at', 'reception_place', 'reception_address', 'reception_coordinates',
+    'theme', 'cover_position',
 ])]
 class Wedding extends Model
 {

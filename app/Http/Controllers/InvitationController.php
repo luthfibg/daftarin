@@ -95,6 +95,8 @@ class InvitationController extends Controller
                 default => 'WIB',
             },
             'sessions' => $sessions,
+            'theme' => $wedding->theme ?? 'marun',
+            'cover_position' => $wedding->cover_position ?? 'center',
             'cover_url' => $wedding->cover_path === null ? null : route('invitations.cover', [
                 'guest' => $guest,
                 'v' => md5($wedding->cover_path),

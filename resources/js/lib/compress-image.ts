@@ -1,5 +1,5 @@
 /** Memperkecil foto di browser sebelum diunggah. Data EXIF (termasuk GPS) ikut terbuang. */
-export async function compressImage(file: File, maxSide = 1600): Promise<File> {
+export async function compressImage(file: File, maxSide = 2000): Promise<File> {
     const image = await createImageBitmap(file, {
         imageOrientation: 'from-image',
     });

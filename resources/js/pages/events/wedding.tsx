@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { compressImage } from '@/lib/compress-image';
+import { themes, themeStyle } from '@/lib/wedding-themes';
 import { index as events } from '@/routes/events';
 import { update } from '@/routes/events/wedding';
 
@@ -51,7 +52,9 @@ export default function WeddingDetails({
     defaults,
     wedding,
     coverUrl,
+    appearance,
 }: {
+    appearance: { theme: string; cover_position: string };
     event: { id: number; name: string };
     defaults: { reception_at: string; reception_place: string };
     wedding: Record<Name, string | null> | null;
@@ -63,8 +66,15 @@ export default function WeddingDetails({
             .map((name) => [name, wedding?.[name] ?? '']),
     ) as Record<Name, string>;
 
-    const form = useForm<Record<Name, string> & { cover: File | null }>({
+    const form = useForm<
+        Record<Name, string> & {
+            theme: string;
+            cover_position: string;
+            cover: File | null;
+        }
+    >({
         ...initial,
+        ...appearance,
         ...(wedding ? {} : defaults),
         cover: null,
     });
@@ -157,13 +167,6 @@ export default function WeddingDetails({
 
                 <div className="grid gap-2">
                     <Label htmlFor="cover">Foto sampul (prewed)</Label>
-                    {shown && (
-                        <img
-                            src={shown}
-                            alt="Foto sampul"
-                            className="max-h-80 rounded-lg object-contain"
-                        />
-                    )}
                     <Input
                         id="cover"
                         type="file"
@@ -171,6 +174,83 @@ export default function WeddingDetails({
                         onChange={(e) => void choose(e.target.files?.[0])}
                     />
                     <InputError message={photoError || form.errors.cover} />
+
+                    <Label htmlFor="cover_position">
+                        Fokus foto (untuk foto landscape)
+                    </Label>
+                    <select
+                        id="cover_position"
+                        value={form.data.cover_position}
+                        onChange={(e) =>
+                            form.setData('cover_position', e.target.value)
+                        }
+                        className="h-9 rounded-md border bg-background px-3 text-sm"
+                    >
+                        <option value="left">Kiri</option>
+                        <option value="center">Tengah</option>
+                        <option value="right">Kanan</option>
+                    </select>
+                </div>
+
+                <fieldset className="space-y-3 rounded-lg border p-4">
+                    <legend className="px-1 font-medium">Tema warna</legend>
+                    <div className="grid grid-cols-2 gap-2">
+                        {Object.entries(themes).map(
+                            ([key, [label, accent]]) => (
+                                <label
+                                    key={key}
+                                    className="flex cursor-pointer items-center gap-2 rounded-md border p-2 text-sm has-checked:border-foreground has-checked:font-semibold"
+                                >
+                                    <input
+                                        type="radio"
+                                        name="theme"
+                                        value={key}
+                                        checked={form.data.theme === key}
+                                        onChange={() =>
+                                            form.setData('theme', key)
+                                        }
+                                        className="sr-only"
+                                    />
+                                    <span
+                                        className="size-5 shrink-0 rounded-full"
+                                        style={{ backgroundColor: accent }}
+                                    />
+                                    {label}
+                                </label>
+                            ),
+                        )}
+                    </div>
+                    <InputError message={form.errors.theme} />
+                </fieldset>
+
+                <div className="space-y-2" style={themeStyle(form.data.theme)}>
+                    <p className="text-sm font-medium">Pratinjau di HP</p>
+                    <div className="flex gap-3">
+                        <div className="aspect-[9/19] w-36 overflow-hidden rounded-2xl border bg-(--soft)">
+                            {shown && (
+                                <img
+                                    src={shown}
+                                    alt="Pratinjau layar pertama"
+                                    className="size-full object-cover"
+                                    style={{
+                                        objectPosition:
+                                            form.data.cover_position,
+                                    }}
+                                />
+                            )}
+                        </div>
+                        <div className="flex aspect-[9/19] w-36 flex-col justify-center gap-2 rounded-2xl border bg-(--soft) p-2 text-center">
+                            <div className="space-y-2 rounded-xl border border-(--line) bg-white p-3 text-slate-800">
+                                <p className="font-serif text-lg text-(--accent)">
+                                    {form.data.bride_name || 'Wanita'} &{' '}
+                                    {form.data.groom_name || 'Pria'}
+                                </p>
+                                <p className="rounded-md bg-(--accent) py-1 text-xs text-white">
+                                    Petunjuk arah
+                                </p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <Button disabled={form.processing || preparing}>
