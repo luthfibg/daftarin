@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -57,6 +58,14 @@ class Event extends Model
         $end = CarbonImmutable::parse($this->ends_at->format('Y-m-d H:i:s'), $this->timezone ?? 'Asia/Jakarta');
 
         return $end->isFuture() ? null : $this->ends_at;
+    }
+
+    /**
+     * @return HasOne<Wedding, $this>
+     */
+    public function wedding(): HasOne
+    {
+        return $this->hasOne(Wedding::class);
     }
 
     /**

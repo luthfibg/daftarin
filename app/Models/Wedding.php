@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * @property int $event_id
+ * @property string $bride_name
+ * @property string|null $bride_parents
+ * @property string $groom_name
+ * @property string|null $groom_parents
+ * @property CarbonImmutable|null $akad_at
+ * @property string|null $akad_place
+ * @property string|null $akad_address
+ * @property string|null $akad_coordinates
+ * @property CarbonImmutable $reception_at
+ * @property string $reception_place
+ * @property string|null $reception_address
+ * @property string|null $reception_coordinates
+ * @property string|null $cover_path
+ */
+#[Fillable([
+    'bride_name', 'bride_parents', 'groom_name', 'groom_parents',
+    'akad_at', 'akad_place', 'akad_address', 'akad_coordinates',
+    'reception_at', 'reception_place', 'reception_address', 'reception_coordinates',
+])]
+class Wedding extends Model
+{
+    protected function casts(): array
+    {
+        return ['akad_at' => 'datetime', 'reception_at' => 'datetime'];
+    }
+}

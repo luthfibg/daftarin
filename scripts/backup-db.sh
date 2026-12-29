@@ -25,3 +25,12 @@ mv "$FILE.tmp" "$FILE"
 
 find "$DIR" -name 'daftarin-*.sql.gz' -mtime +14 -delete
 echo "Cadangan tersimpan: $FILE"
+
+# Foto undangan tidak ada di database, jadi dicadangkan terpisah.
+if [ -d "$APP/storage/app/private/weddings" ]; then
+    FOTO="$DIR/daftarin-foto-$(date +%Y%m%d-%H%M).tar.gz"
+    tar -czf "$FOTO.tmp" -C "$APP/storage/app/private" weddings
+    mv "$FOTO.tmp" "$FOTO"
+    find "$DIR" -name 'daftarin-foto-*.tar.gz' -mtime +14 -delete
+    echo "Cadangan foto tersimpan: $FOTO"
+fi

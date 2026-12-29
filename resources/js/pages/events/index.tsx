@@ -6,6 +6,7 @@ import { create, edit, index, report } from '@/routes/events';
 import { index as checkin } from '@/routes/events/checkin';
 import { index as guests } from '@/routes/events/guests';
 import { edit as settings } from '@/routes/events/settings';
+import { edit as wedding } from '@/routes/events/wedding';
 
 export default function Events({
     events,
@@ -78,6 +79,18 @@ export default function Events({
                                                     Laporan
                                                 </Link>
                                             </Button>
+                                            {canManage && (
+                                                <Button
+                                                    asChild
+                                                    variant="outline"
+                                                >
+                                                    <Link
+                                                        href={wedding(event.id)}
+                                                    >
+                                                        Undangan
+                                                    </Link>
+                                                </Button>
+                                            )}
                                             {canManage && (
                                                 <Button
                                                     asChild

@@ -11,6 +11,7 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\OrganizationUserController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\WeddingController;
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 
@@ -95,6 +96,9 @@ Route::middleware(['auth', 'role:client_admin,usher', 'can:update,event'])
         Route::put('settings', [EventSettingsController::class, 'update'])->middleware('event.open')->name('settings.update');
         Route::post('close', [EventSettingsController::class, 'close'])->name('close');
         Route::post('reopen', [EventSettingsController::class, 'reopen'])->name('reopen');
+        Route::get('wedding', [WeddingController::class, 'edit'])->name('wedding.edit');
+        Route::post('wedding', [WeddingController::class, 'update'])->name('wedding.update');
+        Route::get('wedding/cover', [WeddingController::class, 'cover'])->name('wedding.cover');
     });
 
 Route::get('events/{event}/report', ReportController::class)
