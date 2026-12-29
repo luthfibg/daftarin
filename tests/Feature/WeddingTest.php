@@ -128,16 +128,16 @@ class WeddingTest extends TestCase
         $this->actingAs(User::factory()->clientAdmin($this->event->organization)->create());
         $url = route('events.wedding.update', $this->event);
 
-        $this->post($url, ['audio_track' => 'indonesia_akad_payung_teduh'] + $this->data())
+        $this->post($url, ['audio_track' => 'manca_i_get_to_love_you'] + $this->data())
             ->assertSessionHasNoErrors();
         $this->assertSame(
-            'indonesia_akad_payung_teduh',
+            'manca_i_get_to_love_you',
             $this->event->wedding()->firstOrFail()->audio_track,
         );
         $this->get(route('events.wedding.edit', $this->event))->assertInertia(fn (Assert $page) => $page
-            ->where('wedding.audio_track', 'indonesia_akad_payung_teduh'));
+            ->where('wedding.audio_track', 'manca_i_get_to_love_you'));
         $this->get(route('invitations.show', $guest->code))->assertInertia(fn (Assert $page) => $page
-            ->where('wedding.audio_track', 'indonesia_akad_payung_teduh'));
+            ->where('wedding.audio_track', 'manca_i_get_to_love_you'));
 
         $this->post($url, ['audio_track' => 'unknown-track'] + $this->data())
             ->assertSessionHasErrors('audio_track');

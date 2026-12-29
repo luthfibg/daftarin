@@ -21,8 +21,12 @@ class WeddingRequest extends FormRequest
         'indonesia_kita_bikin_romantis',
         'indonesia_lagu_pernikahan_kita',
         'indonesia_nanti_kita_seperti_ini',
+        'indonesia_alamak',
         'manca_ordinary',
         'manca_i_think_they_call_this_love',
+        'manca_youll_be_in_my_heart',
+        'manca_die_with_a_smile',
+        'manca_i_get_to_love_you',
     ];
 
     /**
