@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { toast, Toaster } from 'sonner';
 import { PhotoStack } from '@/components/photo-stack';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { WeddingBackdrop } from '@/components/wedding-backdrop';
 import { WeddingGallery } from '@/components/wedding-gallery';
+import { weddingAudioTracks } from '@/lib/wedding-audio';
 import { themeStyle } from '@/lib/wedding-themes';
 
 type Session = {
@@ -33,6 +35,7 @@ export type WeddingData = {
     theme: string;
     cover_position: string;
     animation: string;
+    audio_track: string | null;
     photos: string[];
 };
 
@@ -138,6 +141,8 @@ export function WeddingInvitation({
 }) {
     const [coverFailed, setCoverFailed] = useState(false);
     const [scrolled, setScrolled] = useState(false);
+    const [audioPlaying, setAudioPlaying] = useState(false);
+    const audioRef = useRef<HTMLAudioElement>(null);
     // Di Android, bilah alamat di atas menyembunyikan diri saat di-scroll.
     // Foto yang dipaku ke bawah layar tidak ikut bergeser; iPhone sebaliknya.
     const [anchor] = useState(() =>
@@ -145,6 +150,9 @@ export function WeddingInvitation({
     );
     const couple = `${wedding.bride_name} & ${wedding.groom_name}`;
     const cover = coverFailed ? null : wedding.cover_url;
+    const audioTrack = weddingAudioTracks.find(
+        (track) => track.id === wedding.audio_track,
+    );
 
     useEffect(() => {
         const check = () =>
@@ -154,6 +162,13 @@ export function WeddingInvitation({
 
         return () => window.removeEventListener('scroll', check);
     }, []);
+
+    useEffect(() => {
+        const audio = audioRef.current;
+        if (audio) {
+            void audio.play().catch(() => setAudioPlaying(false));
+        }
+    }, [wedding.audio_track]);
     const code = (
         <>
             <img
@@ -174,6 +189,51 @@ export function WeddingInvitation({
                 style={themeStyle(wedding.theme)}
                 className="relative isolate min-h-screen bg-(--soft) pb-28 text-center text-slate-800"
             >
+                {audioTrack && (
+                    <>
+                        <audio
+                            ref={audioRef}
+                            src={audioTrack.src}
+                            loop
+                            preload="auto"
+                            onPlay={() => setAudioPlaying(true)}
+                            onPause={() => setAudioPlaying(false)}
+                        />
+                        <button
+                            type="button"
+                            aria-label={
+                                audioPlaying
+                                    ? 'Matikan musik undangan'
+                                    : 'Nyalakan musik undangan'
+                            }
+                            title={
+                                audioPlaying
+                                    ? 'Matikan musik undangan'
+                                    : 'Nyalakan musik undangan'
+                            }
+                            onClick={() => {
+                                const audio = audioRef.current;
+                                if (!audio) return;
+
+                                if (audio.paused) {
+                                    void audio
+                                        .play()
+                                        .catch(() => setAudioPlaying(false));
+                                } else {
+                                    audio.pause();
+                                }
+                            }}
+                            className="fixed right-4 bottom-4 z-50 flex size-10 items-center justify-center rounded-full border border-white/60 bg-white/85 text-slate-700 shadow-md backdrop-blur transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+                        >
+                            {audioPlaying ? (
+                                <Volume2 aria-hidden className="size-4" />
+                            ) : (
+                                <VolumeX aria-hidden className="size-4" />
+                            )}
+                        </button>
+                    </>
+                )}
+
                 {cover && (
                     <>
                         {/* Elemen fixed dipakai karena background-attachment tidak jalan di iPhone. */}

@@ -1,5 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
-import { useState } from 'react';
+import { Pause, Play } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { GalleryManager } from '@/components/gallery-manager';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
@@ -9,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { animations, WeddingBackdrop } from '@/components/wedding-backdrop';
 import { compressImage } from '@/lib/compress-image';
 import { themes, themeStyle } from '@/lib/wedding-themes';
+import { weddingAudioTracks } from '@/lib/wedding-audio';
 import { index as events } from '@/routes/events';
 import { update } from '@/routes/events/wedding';
 
@@ -67,7 +69,11 @@ export default function WeddingDetails({
     };
     event: { id: number; name: string };
     defaults: { reception_at: string; reception_place: string };
-    wedding: Record<Name, string | null> | null;
+    wedding:
+        | (Record<Name, string | null> & {
+              audio_track: string | null;
+          })
+        | null;
     coverUrl: string | null;
 }) {
     const initial = Object.fromEntries(
@@ -81,17 +87,32 @@ export default function WeddingDetails({
             theme: string;
             cover_position: string;
             animation: string;
+            audio_track: string;
             cover: File | null;
         }
     >({
         ...initial,
         ...appearance,
         ...(wedding ? {} : defaults),
+        audio_track: wedding?.audio_track ?? '',
         cover: null,
     });
     const [preview, setPreview] = useState<string | null>(null);
+    const [previewingAudio, setPreviewingAudio] = useState(false);
+    const [audioPreviewError, setAudioPreviewError] = useState('');
     const [preparing, setPreparing] = useState(false);
     const [photoError, setPhotoError] = useState('');
+    const previewAudio = useRef<HTMLAudioElement>(null);
+
+    const selectedAudio = weddingAudioTracks.find(
+        (track) => track.id === form.data.audio_track,
+    );
+
+    useEffect(() => {
+        previewAudio.current?.pause();
+        setPreviewingAudio(false);
+        setAudioPreviewError('');
+    }, [form.data.audio_track]);
 
     const choose = async (file: File | undefined) => {
         setPhotoError('');
@@ -252,6 +273,82 @@ export default function WeddingDetails({
                     </select>
                     <InputError message={form.errors.animation} />
                 </div>
+
+                <fieldset className="space-y-3 rounded-lg border p-4">
+                    <legend className="px-1 font-medium">Musik undangan</legend>
+                    <div className="grid gap-2">
+                        <Label htmlFor="audio_track">Pilih lagu</Label>
+                        <select
+                            id="audio_track"
+                            value={form.data.audio_track}
+                            onChange={(e) =>
+                                form.setData('audio_track', e.target.value)
+                            }
+                            className="h-9 rounded-md border bg-background px-3 text-sm"
+                        >
+                            <option value="">Tanpa musik</option>
+                            {weddingAudioTracks.map((track) => (
+                                <option key={track.id} value={track.id}>
+                                    {track.label}
+                                </option>
+                            ))}
+                        </select>
+                        <InputError message={form.errors.audio_track} />
+
+                        {selectedAudio && (
+                            <>
+                                <audio
+                                    ref={previewAudio}
+                                    src={selectedAudio.src}
+                                    preload="none"
+                                    onPlay={() => setPreviewingAudio(true)}
+                                    onPause={() => setPreviewingAudio(false)}
+                                    onEnded={() => setPreviewingAudio(false)}
+                                />
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    className="w-fit"
+                                    onClick={() => {
+                                        const audio = previewAudio.current;
+                                        if (!audio) return;
+
+                                        setAudioPreviewError('');
+                                        if (audio.paused) {
+                                            void audio
+                                                .play()
+                                                .catch(() =>
+                                                    setAudioPreviewError(
+                                                        'Pratinjau lagu tidak dapat diputar.',
+                                                    ),
+                                                );
+                                        } else {
+                                            audio.pause();
+                                        }
+                                    }}
+                                >
+                                    {previewingAudio ? (
+                                        <Pause aria-hidden />
+                                    ) : (
+                                        <Play aria-hidden />
+                                    )}
+                                    {previewingAudio
+                                        ? 'Hentikan pratinjau'
+                                        : 'Putar pratinjau'}
+                                </Button>
+                                {audioPreviewError && (
+                                    <p
+                                        role="alert"
+                                        className="text-sm text-destructive"
+                                    >
+                                        {audioPreviewError}
+                                    </p>
+                                )}
+                            </>
+                        )}
+                    </div>
+                </fieldset>
 
                 <div className="space-y-2" style={themeStyle(form.data.theme)}>
                     <p className="text-sm font-medium">Pratinjau di HP</p>

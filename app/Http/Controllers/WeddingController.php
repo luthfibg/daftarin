@@ -39,6 +39,7 @@ class WeddingController extends Controller
                     'bride_name', 'bride_parents', 'groom_name', 'groom_parents',
                     'akad_place', 'akad_address', 'akad_coordinates',
                     'reception_place', 'reception_address', 'reception_coordinates',
+                    'audio_track',
                 ]),
                 'akad_at' => $wedding->akad_at?->format('Y-m-d\TH:i'),
                 'reception_at' => $wedding->reception_at->format('Y-m-d\TH:i'),

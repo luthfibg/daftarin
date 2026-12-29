@@ -15,6 +15,16 @@ class WeddingRequest extends FormRequest
     /** Harus sama dengan daftar di resources/js/components/wedding-backdrop.tsx. */
     public const ANIMATIONS = ['none', 'petals', 'snow', 'leaves', 'stars', 'lanterns', 'fireflies'];
 
+    /** Harus sama dengan daftar di resources/js/lib/wedding-audio.ts. */
+    public const AUDIO_TRACKS = [
+        'indonesia_akad_payung_teduh',
+        'indonesia_kita_bikin_romantis',
+        'indonesia_lagu_pernikahan_kita',
+        'indonesia_nanti_kita_seperti_ini',
+        'manca_ordinary',
+        'manca_i_think_they_call_this_love',
+    ];
+
     /**
      * Otorisasi dilakukan oleh middleware "can" pada rute.
      *
@@ -36,6 +46,7 @@ class WeddingRequest extends FormRequest
         return [
             'theme' => ['sometimes', 'required', Rule::in(self::THEMES)],
             'animation' => ['sometimes', 'required', Rule::in(self::ANIMATIONS)],
+            'audio_track' => ['nullable', 'string', Rule::in(self::AUDIO_TRACKS)],
             'cover_position' => ['sometimes', 'required', Rule::in(['left', 'center', 'right'])],
             'bride_name' => ['required', 'string', 'max:100'],
             'bride_parents' => ['nullable', 'string', 'max:200'],

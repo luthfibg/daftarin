@@ -122,6 +122,30 @@ class WeddingTest extends TestCase
             ->where('wedding.cover_position', 'left'));
     }
 
+    public function test_the_selected_audio_track_is_saved_and_shared_with_guests(): void
+    {
+        $guest = Guest::factory()->for($this->event)->create();
+        $this->actingAs(User::factory()->clientAdmin($this->event->organization)->create());
+        $url = route('events.wedding.update', $this->event);
+
+        $this->post($url, ['audio_track' => 'indonesia_akad_payung_teduh'] + $this->data())
+            ->assertSessionHasNoErrors();
+        $this->assertSame(
+            'indonesia_akad_payung_teduh',
+            $this->event->wedding()->firstOrFail()->audio_track,
+        );
+        $this->get(route('events.wedding.edit', $this->event))->assertInertia(fn (Assert $page) => $page
+            ->where('wedding.audio_track', 'indonesia_akad_payung_teduh'));
+        $this->get(route('invitations.show', $guest->code))->assertInertia(fn (Assert $page) => $page
+            ->where('wedding.audio_track', 'indonesia_akad_payung_teduh'));
+
+        $this->post($url, ['audio_track' => 'unknown-track'] + $this->data())
+            ->assertSessionHasErrors('audio_track');
+
+        $this->post($url, ['audio_track' => ''] + $this->data())->assertSessionHasNoErrors();
+        $this->assertNull($this->event->wedding()->firstOrFail()->audio_track);
+    }
+
     public function test_the_gallery_is_limited_and_private_to_its_event(): void
     {
         $admin = User::factory()->clientAdmin($this->event->organization)->create();

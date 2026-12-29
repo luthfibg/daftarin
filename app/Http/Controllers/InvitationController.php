@@ -109,6 +109,7 @@ class InvitationController extends Controller
             'theme' => $wedding->theme ?? 'marun',
             'animation' => $wedding->animation ?? 'none',
             'cover_position' => $wedding->cover_position ?? 'center',
+            'audio_track' => $wedding->audio_track,
             'cover_url' => $wedding->cover_path === null ? null : route('invitations.cover', [
                 'guest' => $guest,
                 'v' => md5($wedding->cover_path),

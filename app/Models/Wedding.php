@@ -26,12 +26,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $theme
  * @property string|null $animation
  * @property string|null $cover_position
+ * @property string|null $audio_track
  */
 #[Fillable([
     'bride_name', 'bride_parents', 'groom_name', 'groom_parents',
     'akad_at', 'akad_place', 'akad_address', 'akad_coordinates',
     'reception_at', 'reception_place', 'reception_address', 'reception_coordinates',
-    'theme', 'cover_position', 'animation',
+    'theme', 'cover_position', 'animation', 'audio_track',
 ])]
 class Wedding extends Model
 {
