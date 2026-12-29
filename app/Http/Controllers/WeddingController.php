@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Events\WeddingRequest;
 use App\Models\Event;
+use App\Models\WeddingPhoto;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -23,6 +24,11 @@ class WeddingController extends Controller
                 'reception_at' => $event->starts_at->format('Y-m-d\TH:i'),
                 'reception_place' => $event->venue,
             ],
+            'photoLimit' => WeddingPhoto::LIMIT,
+            'photos' => $wedding?->photos->map(fn (WeddingPhoto $photo): array => [
+                'id' => $photo->id,
+                'url' => route('events.wedding.photos.show', [$event, $photo]),
+            ])->all() ?? [],
             'appearance' => [
                 'theme' => $wedding->theme ?? 'marun',
                 'cover_position' => $wedding->cover_position ?? 'center',

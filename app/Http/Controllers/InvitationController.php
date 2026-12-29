@@ -6,6 +6,7 @@ use App\Enums\OrganizationStatus;
 use App\Models\Event;
 use App\Models\Guest;
 use App\Models\Wedding;
+use App\Models\WeddingPhoto;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -52,6 +53,15 @@ class InvitationController extends Controller
         return Storage::disk('local')->response($path, headers: ['Cache-Control' => 'private, max-age=86400']);
     }
 
+    public function photo(Guest $guest, WeddingPhoto $photo): StreamedResponse
+    {
+        $wedding = $this->event($guest)->wedding()->first();
+
+        abort_if($wedding === null || $photo->wedding_id !== $wedding->id || ! Storage::disk('local')->exists($photo->path), 404);
+
+        return Storage::disk('local')->response($photo->path, headers: ['Cache-Control' => 'private, max-age=86400']);
+    }
+
     private function event(Guest $guest): Event
     {
         $event = $guest->event()->first();
@@ -95,6 +105,7 @@ class InvitationController extends Controller
                 default => 'WIB',
             },
             'sessions' => $sessions,
+            'photos' => $wedding->photos->map(fn (WeddingPhoto $photo): string => route('invitations.photo', [$guest, $photo]))->all(),
             'theme' => $wedding->theme ?? 'marun',
             'cover_position' => $wedding->cover_position ?? 'center',
             'cover_url' => $wedding->cover_path === null ? null : route('invitations.cover', [

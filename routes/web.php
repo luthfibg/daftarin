@@ -12,6 +12,7 @@ use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\OrganizationUserController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\WeddingController;
+use App\Http\Controllers\WeddingPhotoController;
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,10 @@ Route::get('u/{guest:code}', [InvitationController::class, 'show'])
 Route::get('u/{guest:code}/cover', [InvitationController::class, 'cover'])
     ->middleware('throttle:60,1,cover')
     ->name('invitations.cover');
+// Batasnya longgar karena tamu di lokasi acara bisa berbagi satu alamat IP.
+Route::get('u/{guest:code}/photos/{photo}', [InvitationController::class, 'photo'])
+    ->middleware('throttle:240,1,photos')
+    ->name('invitations.photo');
 
 Route::post('pesan', [InquiryController::class, 'store'])
     ->middleware('throttle:5,1')
@@ -104,6 +109,9 @@ Route::middleware(['auth', 'role:client_admin,usher', 'can:update,event'])
         Route::get('wedding', [WeddingController::class, 'edit'])->name('wedding.edit');
         Route::post('wedding', [WeddingController::class, 'update'])->name('wedding.update');
         Route::get('wedding/cover', [WeddingController::class, 'cover'])->name('wedding.cover');
+        Route::post('wedding/photos', [WeddingPhotoController::class, 'store'])->name('wedding.photos.store');
+        Route::get('wedding/photos/{photo}', [WeddingPhotoController::class, 'show'])->name('wedding.photos.show');
+        Route::delete('wedding/photos/{photo}', [WeddingPhotoController::class, 'destroy'])->name('wedding.photos.destroy');
     });
 
 Route::get('events/{event}/report', ReportController::class)

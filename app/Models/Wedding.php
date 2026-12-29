@@ -5,8 +5,10 @@ namespace App\Models;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
+ * @property int $id
  * @property int $event_id
  * @property string $bride_name
  * @property string|null $bride_parents
@@ -32,6 +34,14 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class Wedding extends Model
 {
+    /**
+     * @return HasMany<WeddingPhoto, $this>
+     */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(WeddingPhoto::class)->orderBy('id');
+    }
+
     protected function casts(): array
     {
         return ['akad_at' => 'datetime', 'reception_at' => 'datetime'];

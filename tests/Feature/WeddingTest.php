@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Event;
 use App\Models\Guest;
 use App\Models\User;
+use App\Models\WeddingPhoto;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -117,6 +118,36 @@ class WeddingTest extends TestCase
         $this->get(route('invitations.show', $guest->code))->assertInertia(fn (Assert $page) => $page
             ->where('wedding.theme', 'sage')
             ->where('wedding.cover_position', 'left'));
+    }
+
+    public function test_the_gallery_is_limited_and_private_to_its_event(): void
+    {
+        $admin = User::factory()->clientAdmin($this->event->organization)->create();
+        $guest = Guest::factory()->for($this->event)->create();
+        $stranger = Guest::factory()->create();
+        $this->actingAs($admin)->post(route('events.wedding.update', $this->event), $this->data());
+        $url = route('events.wedding.photos.store', $this->event);
+
+        for ($i = 0; $i < WeddingPhoto::LIMIT; $i++) {
+            $this->post($url, ['photo' => $this->photo()])->assertSessionHasNoErrors();
+        }
+        $this->post($url, ['photo' => $this->photo()])->assertSessionHasErrors('photo');
+        $this->assertDatabaseCount('wedding_photos', WeddingPhoto::LIMIT);
+
+        $photo = WeddingPhoto::query()->firstOrFail();
+        $this->get(route('invitations.photo', [$guest->code, $photo]))->assertOk();
+        $this->get(route('invitations.photo', [$stranger->code, $photo]))->assertNotFound();
+        $this->get(route('invitations.show', $guest->code))->assertInertia(
+            fn (Assert $page) => $page->has('wedding.photos', WeddingPhoto::LIMIT),
+        );
+
+        $this->actingAs(User::factory()->clientAdmin($stranger->event->organization)->create());
+        $this->delete(route('events.wedding.photos.destroy', [$this->event, $photo]))->assertNotFound();
+        $this->delete(route('events.wedding.photos.destroy', [$stranger->event, $photo]))->assertNotFound();
+
+        $this->actingAs($admin)->delete(route('events.wedding.photos.destroy', [$this->event, $photo]));
+        $this->assertModelMissing($photo);
+        Storage::disk('local')->assertMissing($photo->path);
     }
 
     public function test_ushers_and_other_organizations_have_no_access(): void

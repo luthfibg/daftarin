@@ -9,6 +9,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { WeddingGallery } from '@/components/wedding-gallery';
 import { themeStyle } from '@/lib/wedding-themes';
 
 type Session = {
@@ -29,6 +30,7 @@ export type WeddingData = {
     cover_url: string | null;
     theme: string;
     cover_position: string;
+    photos: string[];
 };
 
 type Guest = { name: string; companions: number; code: string };
@@ -133,6 +135,11 @@ export function WeddingInvitation({
 }) {
     const [coverFailed, setCoverFailed] = useState(false);
     const [scrolled, setScrolled] = useState(false);
+    // Di Android, bilah alamat di atas menyembunyikan diri saat di-scroll.
+    // Foto yang dipaku ke bawah layar tidak ikut bergeser; iPhone sebaliknya.
+    const [anchor] = useState(() =>
+        /Android/i.test(navigator.userAgent) ? 'bottom-0' : 'top-0',
+    );
     const couple = `${wedding.bride_name} & ${wedding.groom_name}`;
     const cover = coverFailed ? null : wedding.cover_url;
 
@@ -171,7 +178,7 @@ export function WeddingInvitation({
                             src={cover}
                             alt={couple}
                             onError={() => setCoverFailed(true)}
-                            className="fixed inset-x-0 top-0 -z-10 h-lvh w-full object-cover"
+                            className={`fixed inset-x-0 ${anchor} -z-10 h-lvh w-full object-cover`}
                             style={{ objectPosition: wedding.cover_position }}
                         />
                         <div className="flex h-svh items-end justify-center pb-6">
@@ -252,6 +259,15 @@ export function WeddingInvitation({
                             timezone={wedding.timezone}
                         />
                     ))}
+
+                    {wedding.photos.length > 0 && (
+                        <section className={`${card} space-y-4`}>
+                            <h2 className="font-serif text-2xl text-(--accent)">
+                                Galeri
+                            </h2>
+                            <WeddingGallery photos={wedding.photos} />
+                        </section>
+                    )}
 
                     <footer
                         className={`${card} space-y-2 text-sm text-slate-600`}

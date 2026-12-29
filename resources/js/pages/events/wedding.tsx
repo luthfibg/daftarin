@@ -1,5 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { GalleryManager } from '@/components/gallery-manager';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -53,7 +54,11 @@ export default function WeddingDetails({
     wedding,
     coverUrl,
     appearance,
+    photos,
+    photoLimit,
 }: {
+    photos: { id: number; url: string }[];
+    photoLimit: number;
     appearance: { theme: string; cover_position: string };
     event: { id: number; name: string };
     defaults: { reception_at: string; reception_place: string };
@@ -257,6 +262,20 @@ export default function WeddingDetails({
                     {preparing ? 'Menyiapkan foto…' : 'Simpan'}
                 </Button>
             </form>
+
+            <div className="max-w-xl p-4">
+                {wedding ? (
+                    <GalleryManager
+                        eventId={event.id}
+                        photos={photos}
+                        limit={photoLimit}
+                    />
+                ) : (
+                    <p className="text-sm text-muted-foreground">
+                        Simpan data undangan dulu untuk menambah foto galeri.
+                    </p>
+                )}
+            </div>
         </>
     );
 }
