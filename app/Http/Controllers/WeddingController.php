@@ -31,6 +31,7 @@ class WeddingController extends Controller
             ])->all() ?? [],
             'appearance' => [
                 'theme' => $wedding->theme ?? 'marun',
+                'animation' => $wedding->animation ?? 'none',
                 'cover_position' => $wedding->cover_position ?? 'center',
             ],
             'wedding' => $wedding === null ? null : [

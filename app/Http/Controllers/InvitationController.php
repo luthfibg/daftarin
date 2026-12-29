@@ -107,6 +107,7 @@ class InvitationController extends Controller
             'sessions' => $sessions,
             'photos' => $wedding->photos->map(fn (WeddingPhoto $photo): string => route('invitations.photo', [$guest, $photo]))->all(),
             'theme' => $wedding->theme ?? 'marun',
+            'animation' => $wedding->animation ?? 'none',
             'cover_position' => $wedding->cover_position ?? 'center',
             'cover_url' => $wedding->cover_path === null ? null : route('invitations.cover', [
                 'guest' => $guest,

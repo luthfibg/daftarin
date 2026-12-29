@@ -12,6 +12,9 @@ class WeddingRequest extends FormRequest
     /** Harus sama dengan daftar di resources/js/lib/wedding-themes.ts. */
     public const THEMES = ['marun', 'sage', 'navy', 'dusty', 'terracotta', 'lavender', 'emerald', 'mocha'];
 
+    /** Harus sama dengan daftar di resources/js/components/wedding-backdrop.tsx. */
+    public const ANIMATIONS = ['none', 'petals', 'snow', 'leaves', 'stars', 'lanterns', 'fireflies'];
+
     /**
      * Otorisasi dilakukan oleh middleware "can" pada rute.
      *
@@ -32,6 +35,7 @@ class WeddingRequest extends FormRequest
 
         return [
             'theme' => ['sometimes', 'required', Rule::in(self::THEMES)],
+            'animation' => ['sometimes', 'required', Rule::in(self::ANIMATIONS)],
             'cover_position' => ['sometimes', 'required', Rule::in(['left', 'center', 'right'])],
             'bride_name' => ['required', 'string', 'max:100'],
             'bride_parents' => ['nullable', 'string', 'max:200'],

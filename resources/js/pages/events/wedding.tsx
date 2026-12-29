@@ -6,6 +6,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { animations, WeddingBackdrop } from '@/components/wedding-backdrop';
 import { compressImage } from '@/lib/compress-image';
 import { themes, themeStyle } from '@/lib/wedding-themes';
 import { index as events } from '@/routes/events';
@@ -59,7 +60,11 @@ export default function WeddingDetails({
 }: {
     photos: { id: number; url: string }[];
     photoLimit: number;
-    appearance: { theme: string; cover_position: string };
+    appearance: {
+        theme: string;
+        cover_position: string;
+        animation: string;
+    };
     event: { id: number; name: string };
     defaults: { reception_at: string; reception_place: string };
     wedding: Record<Name, string | null> | null;
@@ -75,6 +80,7 @@ export default function WeddingDetails({
         Record<Name, string> & {
             theme: string;
             cover_position: string;
+            animation: string;
             cover: File | null;
         }
     >({
@@ -228,10 +234,29 @@ export default function WeddingDetails({
                     <InputError message={form.errors.theme} />
                 </fieldset>
 
+                <div className="grid gap-2">
+                    <Label htmlFor="animation">Animasi latar</Label>
+                    <select
+                        id="animation"
+                        value={form.data.animation}
+                        onChange={(e) =>
+                            form.setData('animation', e.target.value)
+                        }
+                        className="h-9 rounded-md border bg-background px-3 text-sm"
+                    >
+                        {Object.entries(animations).map(([key, label]) => (
+                            <option key={key} value={key}>
+                                {label}
+                            </option>
+                        ))}
+                    </select>
+                    <InputError message={form.errors.animation} />
+                </div>
+
                 <div className="space-y-2" style={themeStyle(form.data.theme)}>
                     <p className="text-sm font-medium">Pratinjau di HP</p>
                     <div className="flex gap-3">
-                        <div className="aspect-[9/19] w-36 overflow-hidden rounded-2xl border bg-(--soft)">
+                        <div className="relative aspect-[9/19] w-36 overflow-hidden rounded-2xl border bg-(--soft)">
                             {shown && (
                                 <img
                                     src={shown}
@@ -243,6 +268,10 @@ export default function WeddingDetails({
                                     }}
                                 />
                             )}
+                            <WeddingBackdrop
+                                animation={form.data.animation}
+                                className="absolute inset-0"
+                            />
                         </div>
                         <div className="flex aspect-[9/19] w-36 flex-col justify-center gap-2 rounded-2xl border bg-(--soft) p-2 text-center">
                             <div className="space-y-2 rounded-xl border border-(--line) bg-white p-3 text-slate-800">

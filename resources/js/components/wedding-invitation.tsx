@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { toast, Toaster } from 'sonner';
+import { PhotoStack } from '@/components/photo-stack';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -9,6 +10,7 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
+import { WeddingBackdrop } from '@/components/wedding-backdrop';
 import { WeddingGallery } from '@/components/wedding-gallery';
 import { themeStyle } from '@/lib/wedding-themes';
 
@@ -30,12 +32,13 @@ export type WeddingData = {
     cover_url: string | null;
     theme: string;
     cover_position: string;
+    animation: string;
     photos: string[];
 };
 
 type Guest = { name: string; companions: number; code: string };
 
-const card = 'rounded-3xl border border-(--line) bg-white/90 p-6 shadow-sm';
+const card = 'rounded-3xl border border-(--line) bg-white/80 p-6 shadow-sm';
 
 function copy(text: string) {
     // Clipboard hanya tersedia di HTTPS atau localhost.
@@ -190,6 +193,11 @@ export function WeddingInvitation({
                     </>
                 )}
 
+                <WeddingBackdrop
+                    animation={wedding.animation}
+                    className="fixed inset-x-0 top-0 -z-10 h-lvh"
+                />
+
                 <div className="mx-auto max-w-md space-y-5 p-4">
                     <header className={`${card} space-y-2`}>
                         <p className="text-sm tracking-[0.3em] text-(--accent) uppercase">
@@ -265,6 +273,9 @@ export function WeddingInvitation({
                             <h2 className="font-serif text-2xl text-(--accent)">
                                 Galeri
                             </h2>
+                            {wedding.photos.length > 1 && (
+                                <PhotoStack photos={wedding.photos} />
+                            )}
                             <WeddingGallery photos={wedding.photos} />
                         </section>
                     )}

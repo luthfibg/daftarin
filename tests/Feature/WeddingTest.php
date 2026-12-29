@@ -111,12 +111,14 @@ class WeddingTest extends TestCase
         $this->actingAs(User::factory()->clientAdmin($this->event->organization)->create());
         $url = route('events.wedding.update', $this->event);
 
-        $this->post($url, ['theme' => 'sage', 'cover_position' => 'left'] + $this->data())
+        $this->post($url, ['theme' => 'sage', 'cover_position' => 'left', 'animation' => 'snow'] + $this->data())
             ->assertSessionHasNoErrors();
         $this->post($url, ['theme' => 'neon'] + $this->data())->assertSessionHasErrors('theme');
+        $this->post($url, ['animation' => 'confetti'] + $this->data())->assertSessionHasErrors('animation');
 
         $this->get(route('invitations.show', $guest->code))->assertInertia(fn (Assert $page) => $page
             ->where('wedding.theme', 'sage')
+            ->where('wedding.animation', 'snow')
             ->where('wedding.cover_position', 'left'));
     }
 
