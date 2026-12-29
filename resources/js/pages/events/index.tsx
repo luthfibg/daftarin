@@ -5,14 +5,20 @@ import { Button } from '@/components/ui/button';
 import { create, edit, index, report } from '@/routes/events';
 import { index as checkin } from '@/routes/events/checkin';
 import { index as guests } from '@/routes/events/guests';
+import { edit as settings } from '@/routes/events/settings';
 
 export default function Events({
     events,
     canManage,
 }: {
-    events: EventData[];
+    events: (EventData & { closed: boolean })[];
     canManage: boolean;
 }) {
+    const groups = [
+        { title: 'Aktif', items: events.filter((event) => !event.closed) },
+        { title: 'Riwayat', items: events.filter((event) => event.closed) },
+    ].filter((group) => group.items.length > 0);
+
     return (
         <>
             <Head title="Acara" />
@@ -32,54 +38,76 @@ export default function Events({
                         Belum ada acara.
                     </p>
                 ) : (
-                    <ul className="divide-y rounded-lg border">
-                        {events.map((event) => (
-                            <li
-                                key={event.id}
-                                className="flex flex-wrap items-center justify-between gap-4 p-4"
-                            >
-                                <span>
-                                    <span className="block font-medium">
-                                        {event.name}
-                                    </span>
-                                    <span className="text-sm text-muted-foreground">
-                                        {new Date(
-                                            event.starts_at,
-                                        ).toLocaleString('id-ID', {
-                                            dateStyle: 'long',
-                                            timeStyle: 'short',
-                                        })}
-                                        {' · '}
-                                        {event.venue}
-                                    </span>
-                                </span>
-                                <span className="flex flex-wrap gap-2">
-                                    <Button asChild>
-                                        <Link href={checkin(event.id)}>
-                                            Check-in
-                                        </Link>
-                                    </Button>
-                                    <Button asChild variant="outline">
-                                        <Link href={guests(event.id)}>
-                                            Tamu
-                                        </Link>
-                                    </Button>
-                                    <Button asChild variant="outline">
-                                        <Link href={report(event.id)}>
-                                            Laporan
-                                        </Link>
-                                    </Button>
-                                    {canManage && (
-                                        <Button asChild variant="outline">
-                                            <Link href={edit(event.id)}>
-                                                Ubah
-                                            </Link>
-                                        </Button>
-                                    )}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
+                    groups.map((group) => (
+                        <section key={group.title} className="space-y-2">
+                            <Heading variant="small" title={group.title} />
+                            <ul className="divide-y rounded-lg border">
+                                {group.items.map((event) => (
+                                    <li
+                                        key={event.id}
+                                        className="flex flex-wrap items-center justify-between gap-4 p-4"
+                                    >
+                                        <span>
+                                            <span className="block font-medium">
+                                                {event.name}
+                                            </span>
+                                            <span className="text-sm text-muted-foreground">
+                                                {new Date(
+                                                    event.starts_at,
+                                                ).toLocaleString('id-ID', {
+                                                    dateStyle: 'long',
+                                                    timeStyle: 'short',
+                                                })}
+                                                {' · '}
+                                                {event.venue}
+                                            </span>
+                                        </span>
+                                        <span className="flex flex-wrap gap-2">
+                                            <Button asChild>
+                                                <Link href={checkin(event.id)}>
+                                                    Check-in
+                                                </Link>
+                                            </Button>
+                                            <Button asChild variant="outline">
+                                                <Link href={guests(event.id)}>
+                                                    Tamu
+                                                </Link>
+                                            </Button>
+                                            <Button asChild variant="outline">
+                                                <Link href={report(event.id)}>
+                                                    Laporan
+                                                </Link>
+                                            </Button>
+                                            {canManage && (
+                                                <Button
+                                                    asChild
+                                                    variant="outline"
+                                                >
+                                                    <Link
+                                                        href={settings(
+                                                            event.id,
+                                                        )}
+                                                    >
+                                                        Pengaturan
+                                                    </Link>
+                                                </Button>
+                                            )}
+                                            {canManage && (
+                                                <Button
+                                                    asChild
+                                                    variant="outline"
+                                                >
+                                                    <Link href={edit(event.id)}>
+                                                        Ubah
+                                                    </Link>
+                                                </Button>
+                                            )}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    ))
                 )}
             </div>
         </>

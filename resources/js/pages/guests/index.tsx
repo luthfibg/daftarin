@@ -16,7 +16,9 @@ export default function Guests({
     nextUrl,
     search,
     canManage,
+    closed,
 }: {
+    closed: boolean;
     event: { id: number; name: string };
     guests: (GuestData & { code: string; invitation_url: string })[];
     total: number;
@@ -50,7 +52,7 @@ export default function Guests({
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title={`Tamu: ${event.name}`}
-                        description={`${total} tamu`}
+                        description={`${total} tamu${closed ? ' · check-in ditutup' : ''}`}
                     />
                     {canManage && (
                         <div className="flex gap-2">

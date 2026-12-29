@@ -28,6 +28,7 @@ class ReportController extends Controller
 
         return Inertia::render('reports/show', [
             'event' => $event->only(['id', 'name']),
+            'closedAt' => $event->closedAt()?->format('d/m/Y H:i'),
             'stats' => [
                 'invitations' => $invited->count(),
                 'arrived' => $invited->whereNotNull('checked_in_at')->count(),

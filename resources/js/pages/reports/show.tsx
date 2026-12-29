@@ -19,7 +19,9 @@ export default function Report({
     categories,
     recent,
     absent,
+    closedAt,
 }: {
+    closedAt: string | null;
     event: { id: number; name: string };
     stats: Stats;
     categories: { name: string; total: number; arrived: number }[];
@@ -36,7 +38,7 @@ export default function Report({
 
     const cards = [
         ['Undangan datang', `${stats.arrived} / ${stats.invitations}`],
-        ['Belum datang', stats.absent],
+        [closedAt ? 'Tidak hadir' : 'Belum datang', stats.absent],
         ['Orang hadir', stats.peoplePresent],
         ['Orang diundang', stats.peopleInvited],
         ['Tanpa undangan', stats.walkIns],
@@ -48,7 +50,14 @@ export default function Report({
 
             <div className="max-w-3xl space-y-6 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading title={`Laporan: ${event.name}`} />
+                    <Heading
+                        title={`${closedAt ? 'Rekap final' : 'Laporan'}: ${event.name}`}
+                        description={
+                            closedAt
+                                ? `Check-in ditutup ${closedAt}`
+                                : 'Sementara, check-in masih berjalan'
+                        }
+                    />
                     <Button asChild variant="outline">
                         <a href={download.url(event.id)}>Ekspor CSV</a>
                     </Button>
@@ -103,7 +112,8 @@ export default function Report({
 
                 <details>
                     <summary className="font-medium">
-                        Belum datang ({stats.absent})
+                        {closedAt ? 'Tidak hadir' : 'Belum datang'} (
+                        {stats.absent})
                     </summary>
                     <ul className="mt-2 divide-y text-sm">
                         {absent.map((guest) => (

@@ -35,7 +35,8 @@ class GuestController extends Controller
             'previousUrl' => $guests->previousPageUrl(),
             'nextUrl' => $guests->nextPageUrl(),
             'search' => $search,
-            'canManage' => $request->user()?->can('update', $event) ?? false,
+            'canManage' => $event->closedAt() === null && ($request->user()?->can('update', $event) ?? false),
+            'closed' => $event->closedAt() !== null,
         ]);
     }
 

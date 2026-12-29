@@ -70,7 +70,7 @@ class EventController extends Controller
     }
 
     /**
-     * @return array<string, int|string|null>
+     * @return array<string, bool|int|string|null>
      */
     private function data(Event $event): array
     {
@@ -81,6 +81,7 @@ class EventController extends Controller
             'starts_at' => $event->starts_at->format('Y-m-d\TH:i'),
             'ends_at' => $event->ends_at?->format('Y-m-d\TH:i'),
             'description' => $event->description,
+            'closed' => $event->closedAt() !== null,
         ];
     }
 }

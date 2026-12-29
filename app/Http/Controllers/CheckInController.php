@@ -57,6 +57,7 @@ class CheckInController extends Controller
                 'arrived' => (clone $present)->count(),
                 'people' => (int) (clone $present)->sum('attended'),
             ],
+            'closedAt' => $event->closedAt()?->format('d/m/Y H:i'),
             'canUndo' => $request->user()?->can('update', $event) ?? false,
         ]);
     }

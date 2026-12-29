@@ -3,6 +3,7 @@
 use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventSettingsController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\GuestImportController;
 use App\Http\Controllers\InquiryController;
@@ -57,7 +58,7 @@ Route::middleware(['auth', 'role:client_admin,usher'])
     ->group(function () {
         Route::get('/', [GuestController::class, 'index'])->can('view', 'event')->name('index');
 
-        Route::middleware('can:update,event')->group(function () {
+        Route::middleware(['can:update,event', 'event.open'])->group(function () {
             Route::get('create', [GuestController::class, 'create'])->name('create');
             Route::post('/', [GuestController::class, 'store'])->name('store');
             Route::get('import', [GuestImportController::class, 'show'])->name('upload');
@@ -77,13 +78,23 @@ Route::middleware(['auth', 'role:client_admin,usher'])
         Route::middleware('can:view,event')->group(function () {
             Route::get('/', [CheckInController::class, 'index'])->name('index');
             Route::get('download', [CheckInController::class, 'download'])->name('download');
-            Route::post('walk-in', [CheckInController::class, 'walkIn'])->name('walkin');
-            Route::post('scan', [CheckInController::class, 'scan'])->name('scan');
-            Route::post('{guest}', [CheckInController::class, 'store'])->name('store');
-            Route::patch('{guest}', [CheckInController::class, 'update'])->name('update');
+            Route::post('walk-in', [CheckInController::class, 'walkIn'])->middleware('event.open')->name('walkin');
+            Route::post('scan', [CheckInController::class, 'scan'])->middleware('event.open')->name('scan');
+            Route::post('{guest}', [CheckInController::class, 'store'])->middleware('event.open')->name('store');
+            Route::patch('{guest}', [CheckInController::class, 'update'])->middleware('event.open')->name('update');
         });
 
-        Route::delete('{guest}', [CheckInController::class, 'destroy'])->can('update', 'event')->name('destroy');
+        Route::delete('{guest}', [CheckInController::class, 'destroy'])->can('update', 'event')->middleware('event.open')->name('destroy');
+    });
+
+Route::middleware(['auth', 'role:client_admin,usher', 'can:update,event'])
+    ->prefix('events/{event}')
+    ->name('events.')
+    ->group(function () {
+        Route::get('settings', [EventSettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('settings', [EventSettingsController::class, 'update'])->middleware('event.open')->name('settings.update');
+        Route::post('close', [EventSettingsController::class, 'close'])->name('close');
+        Route::post('reopen', [EventSettingsController::class, 'reopen'])->name('reopen');
     });
 
 Route::get('events/{event}/report', ReportController::class)

@@ -1,6 +1,7 @@
 import { Form, Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import CheckInController from '@/actions/App/Http/Controllers/CheckInController';
+import { CloseCheckInButton } from '@/components/close-check-in-button';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { QrScanner } from '@/components/qr-scanner';
@@ -41,7 +42,9 @@ function MatchCard({
     guest,
     lateTime,
     canUndo,
+    closed,
 }: {
+    closed: boolean;
     eventId: number;
     guest: Match;
     lateTime: string;
@@ -62,7 +65,13 @@ function MatchCard({
                 </p>
             </div>
 
-            {guest.checked_in_at ? (
+            {closed ? (
+                <p className="font-medium">
+                    {guest.checked_in_at
+                        ? `Hadir ${guest.checked_in_at} (${guest.attended} orang)`
+                        : 'Tidak hadir'}
+                </p>
+            ) : guest.checked_in_at ? (
                 <div className="flex flex-wrap items-center gap-3">
                     <p className="w-full font-medium">
                         Sudah check-in {guest.checked_in_at} ({guest.attended}{' '}
@@ -143,7 +152,9 @@ export default function CheckIn({
     matches,
     stats,
     canUndo,
+    closedAt,
 }: {
+    closedAt: string | null;
     event: { id: number; name: string };
     search: string;
     matches: Match[];
@@ -158,6 +169,7 @@ export default function CheckIn({
     const [scanning, setScanning] = useState(false);
     const [query, setQuery] = useState(search);
     const [lateTime, setLateTime] = useState('');
+    const closed = closedAt !== null;
 
     const find = (q: string) =>
         router.get(index.url(event.id), { q }, { preserveState: true });
@@ -172,27 +184,38 @@ export default function CheckIn({
                     description={`${stats.arrived} undangan datang (${stats.people} orang) dari ${stats.invitations} undangan`}
                 />
 
-                <Button
-                    size="lg"
-                    className="w-full"
-                    onClick={() => setScanning(!scanning)}
-                >
-                    {scanning ? 'Tutup kamera' : 'Scan QR'}
-                </Button>
-                {scanning && (
-                    <QrScanner
-                        onScan={(text) => {
-                            // QR berisi tautan undangan; kodenya di bagian akhir.
-                            const code = text.split('/').pop() ?? text;
-                            setScanning(false);
-                            setQuery(code);
-                            router.post(
-                                scan.url(event.id),
-                                { code, arrived_at: lateTime || localNow() },
-                                { preserveState: true },
-                            );
-                        }}
-                    />
+                {closed ? (
+                    <p className="rounded-lg border p-4 font-medium">
+                        Check-in ditutup sejak {closedAt}.
+                    </p>
+                ) : (
+                    <>
+                        <Button
+                            size="lg"
+                            className="w-full"
+                            onClick={() => setScanning(!scanning)}
+                        >
+                            {scanning ? 'Tutup kamera' : 'Scan QR'}
+                        </Button>
+                        {scanning && (
+                            <QrScanner
+                                onScan={(text) => {
+                                    // QR berisi tautan undangan; kodenya di bagian akhir.
+                                    const code = text.split('/').pop() ?? text;
+                                    setScanning(false);
+                                    setQuery(code);
+                                    router.post(
+                                        scan.url(event.id),
+                                        {
+                                            code,
+                                            arrived_at: lateTime || localNow(),
+                                        },
+                                        { preserveState: true },
+                                    );
+                                }}
+                            />
+                        )}
+                    </>
                 )}
 
                 {result && (
@@ -245,53 +268,56 @@ export default function CheckIn({
                             guest={guest}
                             lateTime={lateTime}
                             canUndo={canUndo}
+                            closed={closed}
                         />
                     ))}
                 </ul>
 
-                <details className="rounded-lg border p-4">
-                    <summary className="font-medium">
-                        Tamu tanpa undangan
-                    </summary>
-                    <Form
-                        {...CheckInController.walkIn.form(event.id)}
-                        transform={(data) => ({
-                            ...data,
-                            arrived_at: lateTime || localNow(),
-                        })}
-                        resetOnSuccess
-                        className="mt-4 space-y-3"
-                    >
-                        {({ processing, errors }) => (
-                            <>
-                                <Input
-                                    name="name"
-                                    placeholder="Nama"
-                                    aria-label="Nama"
-                                    required
-                                />
-                                <InputError message={errors.name} />
-                                <Input
-                                    name="phone"
-                                    type="tel"
-                                    placeholder="Telepon (opsional)"
-                                    aria-label="Telepon"
-                                />
-                                <Input
-                                    name="attended"
-                                    type="number"
-                                    min={1}
-                                    max={21}
-                                    defaultValue={1}
-                                    aria-label="Jumlah orang"
-                                />
-                                <Button disabled={processing}>
-                                    Catat hadir
-                                </Button>
-                            </>
-                        )}
-                    </Form>
-                </details>
+                {!closed && (
+                    <details className="rounded-lg border p-4">
+                        <summary className="font-medium">
+                            Tamu tanpa undangan
+                        </summary>
+                        <Form
+                            {...CheckInController.walkIn.form(event.id)}
+                            transform={(data) => ({
+                                ...data,
+                                arrived_at: lateTime || localNow(),
+                            })}
+                            resetOnSuccess
+                            className="mt-4 space-y-3"
+                        >
+                            {({ processing, errors }) => (
+                                <>
+                                    <Input
+                                        name="name"
+                                        placeholder="Nama"
+                                        aria-label="Nama"
+                                        required
+                                    />
+                                    <InputError message={errors.name} />
+                                    <Input
+                                        name="phone"
+                                        type="tel"
+                                        placeholder="Telepon (opsional)"
+                                        aria-label="Telepon"
+                                    />
+                                    <Input
+                                        name="attended"
+                                        type="number"
+                                        min={1}
+                                        max={21}
+                                        defaultValue={1}
+                                        aria-label="Jumlah orang"
+                                    />
+                                    <Button disabled={processing}>
+                                        Catat hadir
+                                    </Button>
+                                </>
+                            )}
+                        </Form>
+                    </details>
+                )}
 
                 <details className="rounded-lg border p-4">
                     <summary className="font-medium">
@@ -326,6 +352,10 @@ export default function CheckIn({
                         Mode input susulan aktif. Kosongkan jam untuk kembali
                         normal.
                     </p>
+                )}
+
+                {canUndo && !closed && (
+                    <CloseCheckInButton eventId={event.id} />
                 )}
             </div>
         </>
