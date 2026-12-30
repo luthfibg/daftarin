@@ -148,7 +148,7 @@ export function WeddingInvitation({
     const [anchor] = useState(() =>
         /Android/i.test(navigator.userAgent) ? 'bottom-0' : 'top-0',
     );
-    const couple = `${wedding.bride_name} & ${wedding.groom_name}`;
+    const couple = `${wedding.groom_name} & ${wedding.bride_name}`;
     const cover = coverFailed ? null : wedding.cover_url;
     const audioTrack = weddingAudioTracks.find(
         (track) => track.id === wedding.audio_track,
@@ -195,7 +195,7 @@ export function WeddingInvitation({
                             ref={audioRef}
                             src={audioTrack.src}
                             loop
-                            preload="auto"
+                            preload="none"
                             onPlay={() => setAudioPlaying(true)}
                             onPause={() => setAudioPlaying(false)}
                         />
@@ -297,14 +297,14 @@ export function WeddingInvitation({
                     <section className={`${card} space-y-4`}>
                         {[
                             [
-                                wedding.bride_name,
-                                wedding.bride_parents,
-                                'Putri dari',
-                            ],
-                            [
                                 wedding.groom_name,
                                 wedding.groom_parents,
                                 'Putra dari',
+                            ],
+                            [
+                                wedding.bride_name,
+                                wedding.bride_parents,
+                                'Putri dari',
                             ],
                         ].map(([name, parents, label], i) => (
                             <p key={i}>

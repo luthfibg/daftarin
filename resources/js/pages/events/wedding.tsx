@@ -16,17 +16,17 @@ import { update } from '@/routes/events/wedding';
 
 const sections = [
     {
-        title: 'Mempelai wanita',
-        fields: [
-            ['bride_name', 'Nama', 'text', true],
-            ['bride_parents', 'Nama orang tua (opsional)', 'text', false],
-        ],
-    },
-    {
         title: 'Mempelai pria',
         fields: [
             ['groom_name', 'Nama', 'text', true],
             ['groom_parents', 'Nama orang tua (opsional)', 'text', false],
+        ],
+    },
+    {
+        title: 'Mempelai wanita',
+        fields: [
+            ['bride_name', 'Nama', 'text', true],
+            ['bride_parents', 'Nama orang tua (opsional)', 'text', false],
         ],
     },
     {
@@ -255,25 +255,6 @@ export default function WeddingDetails({
                     <InputError message={form.errors.theme} />
                 </fieldset>
 
-                <div className="grid gap-2">
-                    <Label htmlFor="animation">Animasi latar</Label>
-                    <select
-                        id="animation"
-                        value={form.data.animation}
-                        onChange={(e) =>
-                            form.setData('animation', e.target.value)
-                        }
-                        className="h-9 rounded-md border bg-background px-3 text-sm"
-                    >
-                        {Object.entries(animations).map(([key, label]) => (
-                            <option key={key} value={key}>
-                                {label}
-                            </option>
-                        ))}
-                    </select>
-                    <InputError message={form.errors.animation} />
-                </div>
-
                 <fieldset className="space-y-3 rounded-lg border p-4">
                     <legend className="px-1 font-medium">Musik undangan</legend>
                     <div className="grid gap-2">
@@ -350,6 +331,25 @@ export default function WeddingDetails({
                     </div>
                 </fieldset>
 
+                <div className="grid gap-2">
+                    <Label htmlFor="animation">Animasi latar</Label>
+                    <select
+                        id="animation"
+                        value={form.data.animation}
+                        onChange={(e) =>
+                            form.setData('animation', e.target.value)
+                        }
+                        className="h-9 rounded-md border bg-background px-3 text-sm"
+                    >
+                        {Object.entries(animations).map(([key, label]) => (
+                            <option key={key} value={key}>
+                                {label}
+                            </option>
+                        ))}
+                    </select>
+                    <InputError message={form.errors.animation} />
+                </div>
+
                 <div className="space-y-2" style={themeStyle(form.data.theme)}>
                     <p className="text-sm font-medium">Pratinjau di HP</p>
                     <div className="flex gap-3">
@@ -367,14 +367,14 @@ export default function WeddingDetails({
                             )}
                             <WeddingBackdrop
                                 animation={form.data.animation}
-                                className="absolute inset-0"
+                                className="absolute top-0 left-0 h-[823px] w-[390px] origin-top-left scale-[0.369]"
                             />
                         </div>
                         <div className="flex aspect-[9/19] w-36 flex-col justify-center gap-2 rounded-2xl border bg-(--soft) p-2 text-center">
                             <div className="space-y-2 rounded-xl border border-(--line) bg-white p-3 text-slate-800">
                                 <p className="font-serif text-lg text-(--accent)">
-                                    {form.data.bride_name || 'Wanita'} &{' '}
-                                    {form.data.groom_name || 'Pria'}
+                                    {form.data.groom_name || 'Pria'} &{' '}
+                                    {form.data.bride_name || 'Wanita'}
                                 </p>
                                 <p className="rounded-md bg-(--accent) py-1 text-xs text-white">
                                     Petunjuk arah

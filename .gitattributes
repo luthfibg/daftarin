@@ -6,6 +6,9 @@
 *.md diff=markdown
 *.php diff=php
 
+# Lagu tetap ada di Git, tetapi tidak ikut saat "git archive".
+*.mp3 export-ignore
+
 CHANGELOG.md export-ignore
 README.md export-ignore
 .github/workflows/browser-tests.yml export-ignore
