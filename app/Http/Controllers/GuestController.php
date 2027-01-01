@@ -93,7 +93,6 @@ class GuestController extends Controller
             'phone' => $guest->phone,
             'email' => $guest->email,
             'category' => $guest->category,
-            'companions' => $guest->companions,
             'notes' => $guest->notes,
         ];
     }

@@ -23,8 +23,8 @@ class GuestImportController extends Controller
     {
         return response()->streamDownload(
             function () {
-                echo "nama;telepon;email;kategori;pendamping;catatan\r\n";
-                echo "Budi Santoso;081234567890;budi@example.com;VIP;1;Keluarga mempelai\r\n";
+                echo "nama;telepon;email;kategori;catatan\r\n";
+                echo "Budi Santoso;081234567890;budi@example.com;VIP;Keluarga mempelai\r\n";
             },
             'contoh-tamu.csv',
             ['Content-Type' => 'text/csv; charset=UTF-8'],

@@ -16,7 +16,6 @@ class GuestCsv
         'telepon' => 'phone',
         'email' => 'email',
         'kategori' => 'category',
-        'pendamping' => 'companions',
         'catatan' => 'notes',
     ];
 
@@ -87,7 +86,6 @@ class GuestCsv
             }
 
             $row['phone'] = $row['phone'] === null ? null : Phone::normalize($row['phone']);
-            $row['companions'] ??= '0';
 
             $validator = Validator::make($row, GuestRequest::guestRules(), [], array_flip(self::COLUMNS));
             $name = (string) $row['name'];

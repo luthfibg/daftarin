@@ -30,7 +30,7 @@ class EventClosingTest extends TestCase
     {
         $guest = Guest::factory()->for($this->event)->create();
         $this->actingAs($this->admin($this->event));
-        $data = ['attended' => 1, 'arrived_at' => '2027-01-10T09:00'];
+        $data = ['arrived_at' => '2027-01-10T09:00'];
         $url = route('events.checkin.store', [$this->event, $guest]);
 
         $this->post(route('events.close', $this->event))->assertRedirect(route('events.report', $this->event));

@@ -39,7 +39,7 @@ class GuestTest extends TestCase
         $this->actingAs($this->admin(Event::factory()->create()));
 
         $this->get(route('events.guests.index', $this->event))->assertNotFound();
-        $this->post(route('events.guests.store', $this->event), ['name' => 'X', 'companions' => 0])->assertNotFound();
+        $this->post(route('events.guests.store', $this->event), ['name' => 'X'])->assertNotFound();
         $this->post(route('events.guests.process', $this->event), ['file' => $this->csv("nama\nX\n"), 'commit' => 1])->assertNotFound();
         $this->delete(route('events.guests.destroy', [$this->event, $guest]))->assertNotFound();
 
@@ -69,7 +69,7 @@ class GuestTest extends TestCase
                 ->has('guests', 1)
                 ->where('canManage', false));
 
-        $this->post(route('events.guests.store', $this->event), ['name' => 'X', 'companions' => 0])
+        $this->post(route('events.guests.store', $this->event), ['name' => 'X'])
             ->assertForbidden();
     }
 
@@ -79,7 +79,6 @@ class GuestTest extends TestCase
             ->post(route('events.guests.store', $this->event), [
                 'name' => 'Budi',
                 'phone' => '+62 812-3456-7890',
-                'companions' => 1,
             ])
             ->assertSessionHasNoErrors();
 

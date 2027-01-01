@@ -8,7 +8,6 @@ export type GuestData = {
     phone: string | null;
     email: string | null;
     category: string | null;
-    companions: number;
     notes: string | null;
 };
 
@@ -17,7 +16,6 @@ const fields = [
     { name: 'phone', label: 'Telepon', type: 'tel' },
     { name: 'email', label: 'Email', type: 'email' },
     { name: 'category', label: 'Kategori (mis. VIP)', type: 'text' },
-    { name: 'companions', label: 'Jumlah pendamping', type: 'number' },
     { name: 'notes', label: 'Catatan', type: 'text' },
 ] as const;
 
@@ -35,13 +33,8 @@ export function GuestFields({
                 id={field.name}
                 name={field.name}
                 type={field.type}
-                required={field.name === 'name' || field.name === 'companions'}
-                min={field.type === 'number' ? 0 : undefined}
-                max={field.type === 'number' ? 20 : undefined}
-                defaultValue={
-                    guest?.[field.name] ??
-                    (field.name === 'companions' ? 0 : '')
-                }
+                required={field.name === 'name'}
+                defaultValue={guest?.[field.name] ?? ''}
             />
             <InputError message={errors[field.name]} />
         </div>

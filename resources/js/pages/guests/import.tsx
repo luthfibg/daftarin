@@ -43,7 +43,7 @@ export default function ImportGuests({
 
                 <p className="text-sm text-muted-foreground">
                     File CSV dengan judul kolom: nama, telepon, email, kategori,
-                    pendamping, catatan.{' '}
+                    catatan.{' '}
                     <a
                         href={template.url(event.id)}
                         download

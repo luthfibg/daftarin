@@ -100,9 +100,6 @@ export default function Guests({
                                             guest.category,
                                             guest.phone,
                                             guest.email,
-                                            guest.companions > 0
-                                                ? `+${guest.companions} pendamping`
-                                                : null,
                                         ]
                                             .filter(Boolean)
                                             .join(' · ')}

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DisplayController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventSettingsController;
 use App\Http\Controllers\GuestController;
@@ -92,7 +93,6 @@ Route::middleware(['auth', 'role:client_admin,usher'])
             Route::post('walk-in', [CheckInController::class, 'walkIn'])->middleware('event.open')->name('walkin');
             Route::post('scan', [CheckInController::class, 'scan'])->middleware('event.open')->name('scan');
             Route::post('{guest}', [CheckInController::class, 'store'])->middleware('event.open')->name('store');
-            Route::patch('{guest}', [CheckInController::class, 'update'])->middleware('event.open')->name('update');
         });
 
         Route::delete('{guest}', [CheckInController::class, 'destroy'])->can('update', 'event')->middleware('event.open')->name('destroy');
@@ -118,5 +118,13 @@ Route::get('events/{event}/report', ReportController::class)
     ->middleware(['auth', 'role:client_admin,usher'])
     ->can('view', 'event')
     ->name('events.report');
+
+Route::middleware(['auth', 'role:client_admin,usher', 'can:view,event'])
+    ->prefix('events/{event}/display')
+    ->name('events.')
+    ->group(function () {
+        Route::get('/', [DisplayController::class, 'show'])->name('display');
+        Route::get('cover', [DisplayController::class, 'cover'])->name('display.cover');
+    });
 
 require __DIR__.'/settings.php';

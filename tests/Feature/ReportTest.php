@@ -16,8 +16,8 @@ class ReportTest extends TestCase
     public function test_the_report_counts_invitations_people_and_walk_ins(): void
     {
         $event = Event::factory()->create();
-        Guest::factory()->for($event)->create(['companions' => 2])
-            ->forceFill(['checked_in_at' => '2027-01-10 09:00:00', 'attended' => 2])->save();
+        Guest::factory()->for($event)->create()
+            ->forceFill(['checked_in_at' => '2027-01-10 09:00:00', 'attended' => 1])->save();
         Guest::factory()->for($event)->create();
         Guest::factory()->for($event)->create()
             ->forceFill(['checked_in_at' => '2027-01-10 09:30:00', 'attended' => 1, 'is_walk_in' => true])->save();
@@ -29,8 +29,6 @@ class ReportTest extends TestCase
                 ->where('stats.invitations', 2)
                 ->where('stats.arrived', 1)
                 ->where('stats.absent', 1)
-                ->where('stats.peopleInvited', 4)
-                ->where('stats.peoplePresent', 3)
                 ->where('stats.walkIns', 1)
                 ->has('recent', 2));
     }

@@ -8,23 +8,14 @@ import { QrScanner } from '@/components/qr-scanner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { index as events } from '@/routes/events';
-import {
-    destroy,
-    download,
-    index,
-    scan,
-    store,
-    update,
-} from '@/routes/events/checkin';
+import { display, index as events } from '@/routes/events';
+import { destroy, download, index, scan, store } from '@/routes/events/checkin';
 
 type Match = {
     id: number;
     name: string;
     code: string;
     category: string | null;
-    invited: number;
-    attended: number | null;
     checked_in_at: string | null;
 };
 
@@ -50,7 +41,6 @@ function MatchCard({
     lateTime: string;
     canUndo: boolean;
 }) {
-    const [attended, setAttended] = useState(guest.attended ?? guest.invited);
     const [processing, setProcessing] = useState(false);
     const target = { event: eventId, guest: guest.id };
 
@@ -59,43 +49,21 @@ function MatchCard({
             <div>
                 <p className="text-lg font-semibold">{guest.name}</p>
                 <p className="text-sm text-muted-foreground">
-                    {[guest.code, guest.category, `${guest.invited} orang`]
-                        .filter(Boolean)
-                        .join(' · ')}
+                    {[guest.code, guest.category].filter(Boolean).join(' · ')}
                 </p>
             </div>
 
             {closed ? (
                 <p className="font-medium">
                     {guest.checked_in_at
-                        ? `Hadir ${guest.checked_in_at} (${guest.attended} orang)`
+                        ? `Hadir ${guest.checked_in_at}`
                         : 'Tidak hadir'}
                 </p>
             ) : guest.checked_in_at ? (
                 <div className="flex flex-wrap items-center gap-3">
                     <p className="w-full font-medium">
-                        Sudah check-in {guest.checked_in_at} ({guest.attended}{' '}
-                        orang)
+                        Sudah check-in {guest.checked_in_at}
                     </p>
-                    <Input
-                        type="number"
-                        min={1}
-                        max={21}
-                        value={attended}
-                        onChange={(e) => setAttended(Number(e.target.value))}
-                        aria-label="Jumlah orang hadir"
-                        className="w-20"
-                    />
-                    <Button
-                        variant="secondary"
-                        size="sm"
-                        disabled={attended === guest.attended}
-                        onClick={() =>
-                            router.patch(update.url(target), { attended })
-                        }
-                    >
-                        Ubah jumlah
-                    </Button>
                     {canUndo && (
                         <Button
                             variant="outline"
@@ -112,15 +80,6 @@ function MatchCard({
                 </div>
             ) : (
                 <div className="flex items-center gap-3">
-                    <Input
-                        type="number"
-                        min={1}
-                        max={21}
-                        value={attended}
-                        onChange={(e) => setAttended(Number(e.target.value))}
-                        aria-label="Jumlah orang hadir"
-                        className="w-20"
-                    />
                     <Button
                         size="lg"
                         disabled={processing}
@@ -128,7 +87,6 @@ function MatchCard({
                             router.post(
                                 store.url(target),
                                 {
-                                    attended,
                                     arrived_at: lateTime || localNow(),
                                 },
                                 {
@@ -158,7 +116,7 @@ export default function CheckIn({
     event: { id: number; name: string };
     search: string;
     matches: Match[];
-    stats: { invitations: number; arrived: number; people: number };
+    stats: { invitations: number; arrived: number };
     canUndo: boolean;
 }) {
     const page = usePage();
@@ -181,8 +139,14 @@ export default function CheckIn({
             <div className="max-w-xl space-y-6 p-4">
                 <Heading
                     title={`Check-in: ${event.name}`}
-                    description={`${stats.arrived} undangan datang (${stats.people} orang) dari ${stats.invitations} undangan`}
+                    description={`${stats.arrived} tamu hadir, ${stats.invitations} undangan`}
                 />
+
+                <Button asChild variant="outline">
+                    <a href={display.url(event.id)} target="_blank">
+                        Buka layar TV
+                    </a>
+                </Button>
 
                 {closed ? (
                     <p className="rounded-lg border p-4 font-medium">
@@ -253,7 +217,7 @@ export default function CheckIn({
                     <Button variant="secondary">Cari</Button>
                 </form>
 
-                <InputError message={errors.attended ?? errors.arrived_at} />
+                <InputError message={errors.arrived_at} />
 
                 {search !== '' && matches.length === 0 && (
                     <p className="text-sm text-destructive">
@@ -263,7 +227,7 @@ export default function CheckIn({
                 <ul className="space-y-3">
                     {matches.map((guest) => (
                         <MatchCard
-                            key={`${guest.id}-${guest.checked_in_at}-${guest.attended}`}
+                            key={`${guest.id}-${guest.checked_in_at}`}
                             eventId={event.id}
                             guest={guest}
                             lateTime={lateTime}
@@ -301,14 +265,6 @@ export default function CheckIn({
                                         type="tel"
                                         placeholder="Telepon (opsional)"
                                         aria-label="Telepon"
-                                    />
-                                    <Input
-                                        name="attended"
-                                        type="number"
-                                        min={1}
-                                        max={21}
-                                        defaultValue={1}
-                                        aria-label="Jumlah orang"
                                     />
                                     <Button disabled={processing}>
                                         Catat hadir

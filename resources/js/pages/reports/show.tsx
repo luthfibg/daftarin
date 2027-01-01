@@ -8,8 +8,6 @@ type Stats = {
     invitations: number;
     arrived: number;
     absent: number;
-    peopleInvited: number;
-    peoplePresent: number;
     walkIns: number;
 };
 
@@ -29,7 +27,6 @@ export default function Report({
         id: number;
         name: string;
         time: string | null;
-        attended: number | null;
     }[];
     absent: { id: number; name: string; category: string | null }[];
 }) {
@@ -39,8 +36,6 @@ export default function Report({
     const cards = [
         ['Undangan datang', `${stats.arrived} / ${stats.invitations}`],
         [closedAt ? 'Tidak hadir' : 'Belum datang', stats.absent],
-        ['Orang hadir', stats.peoplePresent],
-        ['Orang diundang', stats.peopleInvited],
         ['Tanpa undangan', stats.walkIns],
     ];
 
@@ -101,9 +96,7 @@ export default function Report({
                                 key={guest.id}
                                 className="flex justify-between py-2"
                             >
-                                <span>
-                                    {guest.name} ({guest.attended} orang)
-                                </span>
+                                <span>{guest.name}</span>
                                 <span>{guest.time}</span>
                             </li>
                         ))}

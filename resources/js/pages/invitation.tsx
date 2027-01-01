@@ -9,7 +9,7 @@ export default function Invitation({
     wedding,
 }: {
     event: { name: string; venue: string; starts_at: string };
-    guest: { name: string; companions: number; code: string };
+    guest: { name: string; code: string };
     qr: string;
     wedding: WeddingData | null;
 }) {
@@ -39,11 +39,7 @@ export default function Invitation({
                         <br />
                         {event.venue}
                     </p>
-                    <p className="text-lg font-semibold">
-                        {guest.name}
-                        {guest.companions > 0 &&
-                            ` +${guest.companions} pendamping`}
-                    </p>
+                    <p className="text-lg font-semibold">{guest.name}</p>
                     <img src={qr} alt="Kode QR undangan" className="mx-auto" />
                     <p className="font-mono text-xl tracking-widest">
                         {guest.code}

@@ -19,13 +19,14 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $email
  * @property string|null $category
  * @property int $companions
+ * @property CarbonImmutable|null $checked_in_recorded_at
  * @property string|null $notes
  * @property CarbonImmutable|null $checked_in_at
  * @property int|null $attended
  * @property int|null $checked_in_by
  * @property bool $is_walk_in
  */
-#[Fillable(['name', 'phone', 'email', 'category', 'companions', 'notes'])]
+#[Fillable(['name', 'phone', 'email', 'category', 'notes'])]
 class Guest extends Model
 {
     /** @use HasFactory<GuestFactory> */
@@ -55,6 +56,7 @@ class Guest extends Model
     {
         return [
             'companions' => 'integer',
+            'checked_in_recorded_at' => 'datetime',
             'attended' => 'integer',
             'checked_in_at' => 'datetime',
             'is_walk_in' => 'boolean',

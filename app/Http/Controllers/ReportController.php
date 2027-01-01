@@ -33,8 +33,6 @@ class ReportController extends Controller
                 'invitations' => $invited->count(),
                 'arrived' => $invited->whereNotNull('checked_in_at')->count(),
                 'absent' => $absent->count(),
-                'peopleInvited' => $invited->count() + (int) $invited->sum('companions'),
-                'peoplePresent' => (int) $present->sum('attended'),
                 'walkIns' => $guests->where('is_walk_in', true)->count(),
             ],
             'categories' => $categories,
@@ -46,7 +44,6 @@ class ReportController extends Controller
                     'id' => $guest->id,
                     'name' => $guest->name,
                     'time' => $guest->checked_in_at?->format('H:i'),
-                    'attended' => $guest->attended,
                 ])
                 ->all(),
             'absent' => $absent

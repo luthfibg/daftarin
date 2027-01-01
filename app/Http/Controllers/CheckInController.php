@@ -40,8 +40,6 @@ class CheckInController extends Controller
                 'name' => $guest->name,
                 'code' => $guest->code,
                 'category' => $guest->category,
-                'invited' => 1 + $guest->companions,
-                'attended' => $guest->attended,
                 'checked_in_at' => $guest->checked_in_at?->format('d/m H:i'),
             ], $found);
         }
@@ -55,7 +53,6 @@ class CheckInController extends Controller
             'stats' => [
                 'invitations' => $event->guests()->where('is_walk_in', false)->count(),
                 'arrived' => (clone $present)->count(),
-                'people' => (int) (clone $present)->sum('attended'),
             ],
             'closedAt' => $event->closedAt()?->format('d/m/Y H:i'),
             'canUndo' => $request->user()?->can('update', $event) ?? false,
@@ -65,11 +62,10 @@ class CheckInController extends Controller
     public function store(Request $request, Event $event, Guest $guest): RedirectResponse
     {
         $data = $request->validate([
-            'attended' => ['required', 'integer', 'min:1', 'max:21'],
             'arrived_at' => ['required', self::TIME_RULE],
         ]);
 
-        $updated = $this->record($request, $guest, (int) $data['attended'], $data['arrived_at']);
+        $updated = $this->record($request, $guest, $data['arrived_at']);
 
         Inertia::flash('toast', $updated
             ? ['type' => 'success', 'message' => "{$guest->name} berhasil check-in."]
@@ -92,7 +88,7 @@ class CheckInController extends Controller
         if ($guest === null) {
             Inertia::flash('scan', ['status' => 'not_found', 'name' => null]);
         } else {
-            $updated = $this->record($request, $guest, 1 + $guest->companions, $data['arrived_at']);
+            $updated = $this->record($request, $guest, $data['arrived_at']);
 
             Inertia::flash('scan', ['status' => $updated ? 'success' : 'duplicate', 'name' => $guest->name]);
         }
@@ -100,28 +96,11 @@ class CheckInController extends Controller
         return to_route('events.checkin.index', ['event' => $event, 'q' => $code]);
     }
 
-    /** Koreksi jumlah orang, misalnya pendamping tidak ikut datang. */
-    public function update(Request $request, Event $event, Guest $guest): RedirectResponse
-    {
-        $data = $request->validate([
-            'attended' => ['required', 'integer', 'min:1', 'max:21'],
-        ]);
-
-        abort_if($guest->checked_in_at === null, 404);
-
-        $guest->forceFill(['attended' => $data['attended']])->save();
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Jumlah hadir {$guest->name} diubah."]);
-
-        return to_route('events.checkin.index', ['event' => $event, 'q' => $guest->code]);
-    }
-
     public function walkIn(Request $request, Event $event): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'phone' => ['nullable', 'string', 'max:30'],
-            'attended' => ['required', 'integer', 'min:1', 'max:21'],
             'arrived_at' => ['required', self::TIME_RULE],
         ]);
 
@@ -129,11 +108,11 @@ class CheckInController extends Controller
             ->make([
                 'name' => $data['name'],
                 'phone' => isset($data['phone']) ? Phone::normalize($data['phone']) : null,
-                'companions' => $data['attended'] - 1,
             ])
             ->forceFill([
                 'checked_in_at' => str_replace('T', ' ', $data['arrived_at']).':00',
-                'attended' => $data['attended'],
+                'attended' => 1,
+                'checked_in_recorded_at' => now(),
                 'checked_in_by' => $request->user()?->id,
                 'is_walk_in' => true,
             ])
@@ -146,7 +125,7 @@ class CheckInController extends Controller
 
     public function destroy(Event $event, Guest $guest): RedirectResponse
     {
-        $guest->forceFill(['checked_in_at' => null, 'attended' => null, 'checked_in_by' => null])->save();
+        $guest->forceFill(['checked_in_at' => null, 'attended' => null, 'checked_in_by' => null, 'checked_in_recorded_at' => null])->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Check-in dibatalkan.']);
 
@@ -164,7 +143,7 @@ class CheckInController extends Controller
             }
 
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['kode', 'nama', 'telepon', 'kategori', 'undangan', 'hadir', 'jam datang', 'status', 'keterangan'], ';', '"', '');
+            fputcsv($out, ['kode', 'nama', 'telepon', 'kategori', 'jam datang', 'status', 'keterangan'], ';', '"', '');
 
             foreach ($event->guests()->orderBy('name')->lazy() as $guest) {
                 fputcsv($out, array_map($this->safe(...), [
@@ -172,8 +151,6 @@ class CheckInController extends Controller
                     $guest->name,
                     (string) $guest->phone,
                     (string) $guest->category,
-                    (string) (1 + $guest->companions),
-                    (string) $guest->attended,
                     (string) $guest->checked_in_at?->format('d/m/Y H:i'),
                     $guest->checked_in_at === null ? 'Belum hadir' : 'Hadir',
                     $guest->is_walk_in ? 'Tanpa undangan' : '',
@@ -185,14 +162,16 @@ class CheckInController extends Controller
     }
 
     /** Satu perintah UPDATE agar dua petugas tidak bisa mencatat tamu yang sama. */
-    private function record(Request $request, Guest $guest, int $attended, string $arrivedAt): bool
+    private function record(Request $request, Guest $guest, string $arrivedAt): bool
     {
         return Guest::query()
             ->whereKey($guest->id)
             ->whereNull('checked_in_at')
             ->update([
                 'checked_in_at' => str_replace('T', ' ', $arrivedAt).':00',
-                'attended' => $attended,
+                // Satu undangan untuk satu orang.
+                'attended' => 1,
+                'checked_in_recorded_at' => now(),
                 'checked_in_by' => $request->user()?->id,
             ]) === 1;
     }

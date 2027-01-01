@@ -35,7 +35,6 @@ class GuestRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9]{6,20}$/'],
             'email' => ['nullable', 'email', 'max:255'],
             'category' => ['nullable', 'string', 'max:50'],
-            'companions' => ['required', 'integer', 'min:0', 'max:20'],
             'notes' => ['nullable', 'string', 'max:500'],
         ];
     }

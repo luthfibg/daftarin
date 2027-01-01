@@ -39,7 +39,7 @@ export type WeddingData = {
     photos: string[];
 };
 
-type Guest = { name: string; companions: number; code: string };
+type Guest = { name: string; code: string };
 
 const card = 'rounded-3xl border border-(--line) bg-white/80 p-6 shadow-sm';
 
@@ -275,11 +275,6 @@ export function WeddingInvitation({
                         <span className="block text-2xl font-semibold">
                             {guest.name}
                         </span>
-                        {guest.companions > 0 && (
-                            <span className="block text-sm">
-                                beserta {guest.companions} pendamping
-                            </span>
-                        )}
                         <span className="block pt-2 text-sm text-slate-600">
                             Dengan penuh kebahagiaan, kami mengundang Anda untuk
                             hadir dan memberikan doa restu.

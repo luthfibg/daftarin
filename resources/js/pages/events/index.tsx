@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import type { EventData } from '@/components/event-fields';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
-import { create, edit, index, report } from '@/routes/events';
+import { create, display, edit, index, report } from '@/routes/events';
 import { index as checkin } from '@/routes/events/checkin';
 import { index as guests } from '@/routes/events/guests';
 import { edit as settings } from '@/routes/events/settings';
@@ -68,6 +68,14 @@ export default function Events({
                                                 <Link href={checkin(event.id)}>
                                                     Check-in
                                                 </Link>
+                                            </Button>
+                                            <Button asChild variant="outline">
+                                                <a
+                                                    href={display.url(event.id)}
+                                                    target="_blank"
+                                                >
+                                                    Layar TV
+                                                </a>
                                             </Button>
                                             <Button asChild variant="outline">
                                                 <Link href={guests(event.id)}>

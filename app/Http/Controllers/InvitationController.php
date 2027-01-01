@@ -35,7 +35,6 @@ class InvitationController extends Controller
             ],
             'guest' => [
                 'name' => $guest->name,
-                'companions' => $guest->companions,
                 'code' => $guest->code,
             ],
             'qr' => 'data:image/svg+xml;base64,'.base64_encode($svg),
